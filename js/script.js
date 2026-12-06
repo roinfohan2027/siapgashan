@@ -70,14 +70,21 @@ function handleLogoUrl(url) {
   render();
 }
 
-function clearLogo()
+function clearLogo() {
+  state.logoSrc = '';
+  document.getElementById('logoFileInput').value = '';
+  document.getElementById('logoUrlInput').value = '';
+  localStorage.removeItem(LOGO_STORAGE_KEY);
+  render();
+}
+
 function syncKopFontWithLogo() {
   const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 56;
-  // Proporsi otomatis: logo 56px -> ~10.5pt, logo 90px -> ~14pt, logo 120px -> ~16pt
   const autoPt = Math.min(22, Math.max(10, Math.round((logoH * 0.135) * 2) / 2));
   const fontInput = document.getElementById('kopFontSize');
   if (fontInput) fontInput.value = autoPt;
   render();
+}
 }{
   state.logoSrc = '';
   document.getElementById('logoFileInput').value = '';
