@@ -11,20 +11,24 @@
   <div id="loginScreen" class="login-screen no-print">
     <div class="login-card">
       <div class="login-badge">SIAP GAS HAN</div>
-      <h2>Login Operator</h2>
-      <p>Masuk untuk mengelola surat perintah, riwayat tersimpan, edit draf, dan cetak dokumen.</p>
+      <h2>Login Operator &amp; Administrator</h2>
+      <p>Masuk menggunakan akun terdaftar untuk mengelola surat perintah, riwayat tersimpan, edit draf, dan cetak dokumen.</p>
 
-      <label>Nama / ID Operator</label>
-      <input type="text" id="loginUserInput" value="Admin Infohan" placeholder="Masukkan nama operator" />
+      <label>Username / Email / ID Operator</label>
+      <input type="text" id="loginUserInput" value="admin" placeholder="Contoh: admin atau budiman.putra@kemhan.go.id" />
 
       <label>Kode Akses / Sandi</label>
-      <input type="password" id="loginPassInput" placeholder="Default: kemhan2026" onkeydown="if(event.key==='Enter') handleLogin()" />
+      <input type="password" id="loginPassInput" placeholder="Default Admin: kemhan2026" onkeydown="if(event.key==='Enter') handleLogin()" />
 
       <div id="loginError" class="login-error"></div>
       <button type="button" class="btn btn-primary btn-block" onclick="handleLogin()">🔐 Masuk Aplikasi</button>
 
+      <div class="login-footer-links">
+        <button type="button" class="btn-link" onclick="openResetEmailModal()">✉️ Lupa Sandi / Reset via Email</button>
+      </div>
+
       <div class="login-hint">
-        Sandi bawaan: <code>kemhan2026</code> (bisa diganti setelah login lewat menu Sandi).
+        Akun Administrator bawaan: username <code>admin</code> / email <code>admin@siapgashan.local</code>, sandi <code>kemhan2026</code>.
       </div>
     </div>
   </div>
@@ -42,6 +46,7 @@
           <option value="F4" selected>Kertas F4 / Folio (215 × 330 mm)</option>
           <option value="A4">Kertas A4 (210 × 297 mm)</option>
         </select>
+        <button type="button" id="btnManageUsers" class="btn btn-warning hidden" onclick="openUserManagementModal()">👥 Kelola Akun</button>
         <button type="button" class="btn btn-secondary" onclick="openJabatanModal()">💼 Master Jabatan</button>
         <button type="button" class="btn btn-secondary" onclick="openModal('modalSheets')">⚙️ Koneksi Sheets</button>
         <button type="button" class="btn btn-secondary" onclick="loadHistory()">📂 Riwayat &amp; Edit</button>
@@ -255,10 +260,61 @@
           <div id="prevTtd2" class="ttd-wrapper"></div>
         </div>
 
-        <!-- LAMPIRAN LANJUTAN (MULAI ANGKA 2, 3, DST. DI TENGAH ATAS, TANPA HEADER & JUDUL LAMPIRAN) -->
+        <!-- LAMPIRAN LANJUTAN -->
         <div id="lampiranContinuationContainer"></div>
       </section>
     </main>
+  </div>
+
+  <!-- MODAL KELOLA AKUN (KHUSUS ADMINISTRATOR) -->
+  <div id="modalUsers" class="modal no-print">
+    <div class="modal-card modal-lg">
+      <h3>Manajemen Akun Login (Administrator)</h3>
+      <p>Buat akun operator atau administrator baru, atur status aktif, atau reset sandi akun.</p>
+      <div class="add-user-bar">
+        <input type="text" id="newUserNama" placeholder="Nama Lengkap" />
+        <input type="text" id="newUserUsername" placeholder="Username (mis. budiman)" />
+        <input type="text" id="newUserEmail" placeholder="Email (mis. nama@kemhan.go.id)" />
+        <select id="newUserRole">
+          <option value="Operator" selected>Operator</option>
+          <option value="Administrator">Administrator</option>
+        </select>
+        <input type="password" id="newUserPass" placeholder="Sandi Awal (min 4)" />
+        <button type="button" class="btn btn-success" onclick="createUserAccount()">+ Buat Akun</button>
+      </div>
+      <div id="usersTableContainer">Memuat daftar akun...</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalUsers')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RESET PASSWORD VIA EMAIL -->
+  <div id="modalResetEmail" class="modal no-print">
+    <div class="modal-card">
+      <h3>Reset Sandi Melalui Email</h3>
+      <p>Masukkan alamat email akun yang terdaftar. Sistem akan mengirim kode reset ke email tersebut (melalui Google Apps Script bila terhubung) atau membuat kode verifikasi lokal.</p>
+
+      <label>Email Terdaftar</label>
+      <input type="text" id="resetEmailInput" placeholder="contoh: nama@kemhan.go.id" />
+      <button type="button" class="btn btn-primary btn-block" onclick="sendResetCodeEmail()">✉️ Kirim Kode Reset ke Email</button>
+
+      <div id="resetStep2Box" class="reset-step2 hidden">
+        <hr />
+        <label>Kode Reset (6 Digit)</label>
+        <input type="text" id="resetCodeInput" placeholder="Masukkan kode reset" />
+
+        <label>Sandi Baru</label>
+        <input type="password" id="resetNewPassInput" placeholder="Minimal 4 karakter" />
+
+        <button type="button" class="btn btn-success btn-block" onclick="confirmResetPasswordWithCode()">✅ Terapkan Sandi Baru</button>
+      </div>
+
+      <div id="resetEmailStatus" class="status-note"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalResetEmail')">Tutup</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL MASTER JABATAN -->
@@ -285,7 +341,7 @@
   <div id="modalSheets" class="modal no-print">
     <div class="modal-card">
       <h3>Koneksi Google Sheets (SIAP GAS HAN)</h3>
-      <p>Tempel URL <em>Web App</em> Google Apps Script untuk menyimpan riwayat SPT dan data master pegawai (data juga tersimpan otomatis di browser lokal):</p>
+      <p>Tempel URL <em>Web App</em> Google Apps Script untuk menyimpan riwayat SPT, akun login, dan data master pegawai:</p>
       <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/..../exec" />
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" onclick="closeModal('modalSheets')">Tutup</button>
@@ -325,7 +381,7 @@
   <!-- MODAL GANTI SANDI LOGIN -->
   <div id="modalPassword" class="modal no-print">
     <div class="modal-card">
-      <h3>Ganti Sandi Login Operator</h3>
+      <h3>Ganti Sandi Akun Aktif</h3>
       <label>Sandi Baru</label>
       <input type="password" id="newPassInput" placeholder="Minimal 4 karakter" />
       <div class="modal-footer">
