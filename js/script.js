@@ -903,7 +903,7 @@ function render() {
 
     const paperRect = page2.getBoundingClientRect();
     const tbodyRows = Array.from(lampMainFlow.querySelectorAll('tbody tr'));
-    const maxAllowedBottom = paperRect.bottom - 105;
+    const maxAllowedBottom = paperRect.bottom - 125;
     const overflowStartIdx = tbodyRows.findIndex(tr => tr.getBoundingClientRect().bottom > maxAllowedBottom);
 
     if (overflowStartIdx > 0 && overflowStartIdx < allIndexed.length) {
@@ -946,7 +946,7 @@ function render() {
           : '';
 
         return `
-          <div class="paper ${paperSize} page-break">
+          <div class="paper ${paperSize}">
             <div class="page-number-top">${lampPageNum}</div>
             <br><br>
             ${buildLampiranTableHtml(chunk, lampModel)}
