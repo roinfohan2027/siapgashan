@@ -903,7 +903,7 @@ function render() {
 
     const paperRect = page2.getBoundingClientRect();
     const tbodyRows = Array.from(lampMainFlow.querySelectorAll('tbody tr'));
-    const maxAllowedBottom = paperRect.bottom - 52;
+    const maxAllowedBottom = paperRect.bottom - 72;
     const overflowStartIdx = tbodyRows.findIndex(tr => tr.getBoundingClientRect().bottom > maxAllowedBottom);
 
     if (overflowStartIdx > 0 && overflowStartIdx < allIndexed.length) {
@@ -920,7 +920,7 @@ function render() {
           .slice(overflowStartIdx)
           .reduce((sum, r) => sum + r.getBoundingClientRect().height, 0) / remainingRows.length
       );
-      const usableH = (paperSize === 'a4' ? 267 : 300) * 3.7795 - 85;
+      const usableH = (paperSize === 'a4' ? 267 : 300) * 3.7795 - 95;
       const rowsPerContPage = Math.max(4, Math.floor(usableH / avgRowH));
 
       for (let i = 0; i < remainingRows.length; i += rowsPerContPage) {
