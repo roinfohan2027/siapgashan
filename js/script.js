@@ -1,25 +1,25 @@
 let state = {
   logoSrc: "",
   dasar: [
-    "Keputusan Sekretaris Jenderal Kemhan Nomor: KEP/2042/XII/2025 tanggal 22 Desember 2025 tentang Program Kerja dan Anggaran Biro Informasi Pertahanan Sekretariat Jenderal Kementerian Pertahanan RI Tahun 2026.",
+    "Keputusan Sekretaris Jenderal Kemhan Nomor: KEP/2042.a/XII/2025 tanggal 25 Februari 2025 tentang Perubahan I Program Kerja dan Anggaran Biro Humas dan Infohan Setjen Kemhan RI Tahun 2026.",
     "Surat Karo Infohan Setjen Kemhan Nomor: B/341/HMS.03.01/ROINFOHAN tanggal 24 Desember 2025 tentang Laporan Hasil Audiensi Menhan RI dengan PWI."
   ],
   personel: [
     {
-      nama: "Arif Nursaid, S.Sos., M.Sc.",
-      pangkat: "Kolonel Inf\n11990013460573",
-      jabatan: "Pustakawan Ahli Madya Roinfohan Setjen Kemhan",
-      jabatanTim: "Ketua Pelaksana"
+      nama: "Rico Ricardo Sirait, B.S., M.MDS.",
+      pangkat: "Brigadir Jenderal TNI",
+      jabatan: "Kepala Biro Infohan Setjen Kemhan",
+      jabatanTim: "Penanggung Jawab"
     },
     {
-      nama: "Dwi Sapto Prabowo, S.I.P.",
-      pangkat: "Letkol Inf\n11020010520975",
-      jabatan: "Plh Kasubbag TU Biro Infohan Setjen Kemhan",
-      jabatanTim: "Koordinator Logistik dan Perlengkapan"
+      nama: "Dikson Trisedyo, S.H., M.M.",
+      pangkat: "Kolonel Inf\n11980040690974",
+      jabatan: "Kepala Bagian Pemberitaan Biro Infohan Setjen Kemhan",
+      jabatanTim: "Komandan Latihan"
     }
   ],
   untuk: [
-    "Seterimanya Surat Perintah ini disamping tugas dan jabatannya sehari-hari ditunjuk sebagai Tim Pelaksana Kegiatan Biro Informasi Pertahanan Setjen Kemhan Tahun 2026.",
+    "Seterimanya Surat Perintah ini disamping tugas dan jabatannya sehari-hari ditunjuk sebagai Tim Pelaksana Kegiatan Pembekalan Awak Media Tahun 2026.",
     "Melaksanakan perintah ini dengan saksama dan penuh rasa tanggung jawab."
   ]
 };
