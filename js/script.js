@@ -1,4 +1,5 @@
 let state = {
+  logoDataUrl: "",
   dasar: [
     "Keputusan Sekretaris Jenderal Kemhan Nomor: KEP/2042/XII/2025 tanggal 22 Desember 2025 tentang Program Kerja dan Anggaran Biro Informasi Pertahanan Sekretariat Jenderal Kementerian Pertahanan RI Tahun 2026.",
     "Surat Karo Infohan Setjen Kemhan Nomor: B/341/HMS.03.01/ROINFOHAN tanggal 24 Desember 2025 tentang Laporan Hasil Audiensi Menhan RI dengan PWI."
@@ -25,13 +26,36 @@ let state = {
 
 const GAS_STORAGE_KEY = 'siap_gas_han_url';
 const PEGAWAI_LOCAL_KEY = 'siap_gas_han_pegawai';
+const LOGO_STORAGE_KEY = 'siap_gas_han_logo';
 
 window.onload = () => {
   document.getElementById('gasUrlInput').value = localStorage.getItem(GAS_STORAGE_KEY) || '';
+  state.logoDataUrl = localStorage.getItem(LOGO_STORAGE_KEY) || '';
   updatePaperSize();
   renderEditors();
   render();
 };
+
+function handleLogoUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    state.logoDataUrl = e.target.result;
+    try {
+      localStorage.setItem(LOGO_STORAGE_KEY, state.logoDataUrl);
+    } catch (err) {}
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearLogo() {
+  state.logoDataUrl = '';
+  document.getElementById('logoFileInput').value = '';
+  localStorage.removeItem(LOGO_STORAGE_KEY);
+  render();
+}
 
 function switchTab(tabId, btn) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -42,7 +66,7 @@ function switchTab(tabId, btn) {
 
 function newDocument() {
   if (!confirm('Buat draf surat perintah baru?')) return;
-  document.getElementById('nomorSurat').value = 'NOMOR: SPRIN/..../..../2026';
+  document.getElementById('nomorSurat').value = 'NOMOR: SPRIN/    /    /2026';
   document.getElementById('pertimbangan').value = 'bahwa dalam rangka ... perlu dikeluarkan Surat Perintah.';
   state.dasar = [''];
   state.personel = [{ nama: '', pangkat: '', jabatan: '', jabatanTim: '' }];
@@ -150,6 +174,11 @@ function formatMultiline(str) {
 function render() {
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
+  const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 54;
+  const logoHtml = state.logoDataUrl
+    ? `<img src="${state.logoDataUrl}" alt="Logo Kop" class="kop-logo-img" style="height:${logoH}px; width:auto;" />`
+    : '';
+
   if (preset === 'none') {
     kopBox.innerHTML = '';
   } else {
@@ -159,18 +188,24 @@ function render() {
     const align = document.getElementById('kopAlign').value;
     const lines = [l1, l2, l3].filter(Boolean).join('<br>');
     if (align === 'left') {
-      kopBox.innerHTML = `<div class="kop-left">${lines}</div>`;
+      kopBox.innerHTML = `
+        <div class="kop-left-wrap">
+          ${logoHtml}
+          <div class="kop-left" style="border-bottom:none; padding-bottom:0; margin-bottom:0;">${lines}</div>
+        </div>
+      `;
     } else if (align === 'center-garuda') {
-      kopBox.innerHTML = `<div class="kop-center"><span class="garuda-emblem">🦅</span>${lines}</div>`;
+      const emblem = logoHtml || '<span class="garuda-emblem">🦅</span>';
+      kopBox.innerHTML = `<div class="kop-center">${emblem}${lines}</div>`;
     } else {
-      kopBox.innerHTML = `<div class="kop-center">${lines}</div>`;
+      kopBox.innerHTML = `<div class="kop-center">${logoHtml}${lines}</div>`;
     }
   }
 
   const judul = document.getElementById('judulSurat').value;
   const nomor = document.getElementById('nomorSurat').value;
-  document.getElementById('prevJudul').innerText = judul;
-  document.getElementById('prevNomor').innerText = nomor;
+  document.getElementById('prevJudul').textContent = judul;
+  document.getElementById('prevNomor').textContent = nomor;
 
   document.getElementById('prevPertimbangan').innerText = document.getElementById('pertimbangan').value;
   const prevDasar = document.getElementById('prevDasar');
@@ -255,7 +290,7 @@ function render() {
   }
 
   document.getElementById('lampPejabat').innerText = document.getElementById('lampiranPejabat').value;
-  document.getElementById('lampNomor').innerText = nomor.replace(/^NOMOR:\s*/i, '');
+  document.getElementById('lampNomor').textContent = nomor.replace(/^NOMOR:\s*/i, '');
   document.getElementById('lampTanggal').innerText = tanggal;
   document.getElementById('prevJudulLampiran').innerText = document.getElementById('judulLampiran').value;
 
@@ -334,6 +369,7 @@ async function saveToSheets() {
     kopLine2: document.getElementById('kopLine2').value,
     kopLine3: document.getElementById('kopLine3').value,
     kopAlign: document.getElementById('kopAlign').value,
+    logoHeight: document.getElementById('logoHeight').value,
     judulSurat: document.getElementById('judulSurat').value,
     nomorSurat: document.getElementById('nomorSurat').value,
     pertimbangan: document.getElementById('pertimbangan').value,
@@ -417,6 +453,7 @@ function restoreHistory(idx) {
   document.getElementById('kopLine2').value = data.kopLine2 || '';
   document.getElementById('kopLine3').value = data.kopLine3 || '';
   document.getElementById('kopAlign').value = data.kopAlign || 'left';
+  if (data.logoHeight) document.getElementById('logoHeight').value = data.logoHeight;
   document.getElementById('judulSurat').value = data.judulSurat || '';
   document.getElementById('nomorSurat').value = data.nomorSurat || '';
   document.getElementById('pertimbangan').value = data.pertimbangan || '';
