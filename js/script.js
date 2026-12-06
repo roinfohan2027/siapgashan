@@ -523,15 +523,12 @@ function render() {
     lampContainer.innerHTML = chunks.map((chunk, cIdx) => {
       const docPageNumber = cIdx + 2;
       const isLastLampPage = cIdx === chunks.length - 1;
-      const lanjutanLabel = chunks.length > 1
-        ? `<div class="lampiran-page-sub">Halaman Lampiran ${cIdx + 1} dari ${chunks.length}</div>`
-        : '';
 
       return `
         <div class="paper ${paperSize} page-break">
+          <div class="page-number-top">${docPageNumber}</div>
           <div class="lampiran-header">
             <div class="lampiran-meta">
-              ${lanjutanLabel}
               <div class="lampiran-satu-baris">Lampiran Surat Perintah <span>${pejabatLamp}</span></div>
               <table class="lampiran-meta-table">
                 <tr><td>Nomor</td><td>:</td><td class="keep-spaces">${nomorLampiranSpaced}</td></tr>
@@ -543,7 +540,6 @@ function render() {
           <div class="lampiran-title">${judulLampHtml}</div>
           ${buildLampiranTableHtml(chunk, lampModel)}
           <div class="ttd-wrapper">${isLastLampPage ? ttdBlockHtml : ''}</div>
-          <div class="page-number-footer">Halaman ${docPageNumber}</div>
         </div>
       `;
     }).join('');
@@ -581,7 +577,7 @@ function render() {
   `).join('') + `</table>`;
 
   const footer1 = document.getElementById('pageNum1');
-  if (footer1) footer1.textContent = 'Halaman 1';
+  if (footer1) footer1.textContent = '';
 }
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
