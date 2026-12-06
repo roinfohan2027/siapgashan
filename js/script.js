@@ -413,8 +413,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
   `;
 }
 
- function render() {
-  const paperSize = document.getElementById('paperSize').value.toLowerCase();
+function render() {
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
   const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 56;
@@ -490,7 +489,9 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
   if (mode === 'lampiran') {
     lampOptions.style.display = 'block';
     page2.style.display = 'block';
-    lampContContainer.style.display = 'block';
+    lampContContainer.style.display = 'none';
+    lampContContainer.innerHTML = '';
+
     prevKepada.innerHTML = `
       <table class="kurung-table">
         <tr><td class="kurung-label">Nama</td><td class="kurung-mark">)</td><td></td></tr>
@@ -521,52 +522,8 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
     const lampModel = document.getElementById('lampiranModel').value;
     const allIndexed = state.personel.map((p, idx) => ({ p, num: idx + 1 }));
 
-    // Alirkan tabel sesuai margin kertas; pisahkan ke halaman lanjutan hanya jika ada baris setelah batas tinggi kertas
     lampMainFlow.innerHTML = buildLampiranTableHtml(allIndexed, lampModel);
     document.getElementById('prevTtd2').innerHTML = ttdBlockHtml;
-    lampContContainer.innerHTML = '';
-
-    // Hitung baris yang melampaui tinggi kertas agar masuk halaman lanjutan (nomor mulai 2, bukan 3)
-    const paperRect = page2.getBoundingClientRect();
-    const tbodyRows = Array.from(lampMainFlow.querySelectorAll('tbody tr'));
-    const maxAllowedBottom = paperRect.bottom - 38;
-    const overflowStartIdx = tbodyRows.findIndex(tr => tr.getBoundingClientRect().bottom > maxAllowedBottom);
-
-    if (overflowStartIdx > 0 && overflowStartIdx < allIndexed.length) {
-      const firstPageRows = allIndexed.slice(0, overflowStartIdx);
-      const remainingRows = allIndexed.slice(overflowStartIdx);
-
-      lampMainFlow.innerHTML = buildLampiranTableHtml(firstPageRows, lampModel);
-      document.getElementById('prevTtd2').innerHTML = '';
-
-      // Bagi sisa baris secara proporsional sesuai tinggi baris pada kertas berikutnya
-      const contChunks = [];
-      const avgRowH = Math.max(
-        26,
-        tbodyRows
-          .slice(overflowStartIdx)
-          .reduce((sum, r) => sum + r.getBoundingClientRect().height, 0) / remainingRows.length
-      );
-      const usableH = (paperSize === 'a4' ? 267 : 300) * 3.7795 - 70;
-      const rowsPerContPage = Math.max(4, Math.floor(usableH / avgRowH));
-
-      for (let i = 0; i < remainingRows.length; i += rowsPerContPage) {
-        contChunks.push(remainingRows.slice(i, i + rowsPerContPage));
-      }
-
-      lampContContainer.innerHTML = contChunks.map((chunk, idx) => {
-        const lampPageNum = idx + 2;
-        const isLast = idx === contChunks.length - 1;
-        return `
-          <div class="paper ${paperSize} page-break">
-            <div class="page-number-top">${lampPageNum}</div>
-            <br><br>
-            ${buildLampiranTableHtml(chunk, lampModel)}
-            <div class="ttd-wrapper">${isLast ? ttdBlockHtml : ''}</div>
-          </div>
-        `;
-      }).join('');
-    }
   } else {
     lampOptions.style.display = 'none';
     page2.style.display = 'none';
