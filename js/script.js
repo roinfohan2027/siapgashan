@@ -1,5 +1,5 @@
 let state = {
-  logoDataUrl: "",
+  logoSrc: "",
   dasar: [
     "Keputusan Sekretaris Jenderal Kemhan Nomor: KEP/2042/XII/2025 tanggal 22 Desember 2025 tentang Program Kerja dan Anggaran Biro Informasi Pertahanan Sekretariat Jenderal Kementerian Pertahanan RI Tahun 2026.",
     "Surat Karo Infohan Setjen Kemhan Nomor: B/341/HMS.03.01/ROINFOHAN tanggal 24 Desember 2025 tentang Laporan Hasil Audiensi Menhan RI dengan PWI."
@@ -28,9 +28,20 @@ const GAS_STORAGE_KEY = 'siap_gas_han_url';
 const PEGAWAI_LOCAL_KEY = 'siap_gas_han_pegawai';
 const LOGO_STORAGE_KEY = 'siap_gas_han_logo';
 
+// Konversi setiap spasi biasa menjadi non-breaking space (\u00A0) agar tidak menyusut saat dirender/dicetak
+function preserveExactSpaces(str) {
+  return (str || '').replace(/ /g, '\u00A0');
+}
+
 window.onload = () => {
   document.getElementById('gasUrlInput').value = localStorage.getItem(GAS_STORAGE_KEY) || '';
-  state.logoDataUrl = localStorage.getItem(LOGO_STORAGE_KEY) || '';
+  const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY) || '';
+  if (savedLogo) {
+    state.logoSrc = savedLogo;
+    if (savedLogo.startsWith('http')) {
+      document.getElementById('logoUrlInput').value = savedLogo;
+    }
+  }
   updatePaperSize();
   renderEditors();
   render();
@@ -41,18 +52,28 @@ function handleLogoUpload(event) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = (e) => {
-    state.logoDataUrl = e.target.result;
+    state.logoSrc = e.target.result;
+    document.getElementById('logoUrlInput').value = '';
     try {
-      localStorage.setItem(LOGO_STORAGE_KEY, state.logoDataUrl);
+      localStorage.setItem(LOGO_STORAGE_KEY, state.logoSrc);
     } catch (err) {}
     render();
   };
   reader.readAsDataURL(file);
 }
 
+function handleLogoUrl(url) {
+  state.logoSrc = url.trim();
+  try {
+    localStorage.setItem(LOGO_STORAGE_KEY, state.logoSrc);
+  } catch (err) {}
+  render();
+}
+
 function clearLogo() {
-  state.logoDataUrl = '';
+  state.logoSrc = '';
   document.getElementById('logoFileInput').value = '';
+  document.getElementById('logoUrlInput').value = '';
   localStorage.removeItem(LOGO_STORAGE_KEY);
   render();
 }
@@ -66,8 +87,9 @@ function switchTab(tabId, btn) {
 
 function newDocument() {
   if (!confirm('Buat draf surat perintah baru?')) return;
-  document.getElementById('nomorSurat').value = 'NOMOR: SPRIN/    /    /2026';
+  document.getElementById('nomorSurat').value = 'NOMOR: SPRIN/      /      /2026';
   document.getElementById('pertimbangan').value = 'bahwa dalam rangka ... perlu dikeluarkan Surat Perintah.';
+  document.getElementById('tanggalSurat').value = '      Desember 2026';
   state.dasar = [''];
   state.personel = [{ nama: '', pangkat: '', jabatan: '', jabatanTim: '' }];
   state.untuk = [
@@ -172,11 +194,12 @@ function formatMultiline(str) {
 }
 
 function render() {
+  // 1. Kop & Logo
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
-  const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 54;
-  const logoHtml = state.logoDataUrl
-    ? `<img src="${state.logoDataUrl}" alt="Logo Kop" class="kop-logo-img" style="height:${logoH}px; width:auto;" />`
+  const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 56;
+  const logoHtml = state.logoSrc
+    ? `<img src="${state.logoSrc}" alt="Logo Kop" class="kop-logo-img" style="height:${logoH}px; width:auto;" />`
     : '';
 
   if (preset === 'none') {
@@ -191,7 +214,7 @@ function render() {
       kopBox.innerHTML = `
         <div class="kop-left-wrap">
           ${logoHtml}
-          <div class="kop-left" style="border-bottom:none; padding-bottom:0; margin-bottom:0;">${lines}</div>
+          <div class="kop-left">${lines}</div>
         </div>
       `;
     } else if (align === 'center-garuda') {
@@ -202,11 +225,13 @@ function render() {
     }
   }
 
+  // 2. Judul & Nomor (pertahankan setiap spasi yang diketik)
   const judul = document.getElementById('judulSurat').value;
-  const nomor = document.getElementById('nomorSurat').value;
+  const nomorRaw = document.getElementById('nomorSurat').value;
   document.getElementById('prevJudul').textContent = judul;
-  document.getElementById('prevNomor').textContent = nomor;
+  document.getElementById('prevNomor').textContent = preserveExactSpaces(nomorRaw);
 
+  // 3. Pertimbangan & Dasar
   document.getElementById('prevPertimbangan').innerText = document.getElementById('pertimbangan').value;
   const prevDasar = document.getElementById('prevDasar');
   if (state.dasar.length <= 1) {
@@ -220,6 +245,7 @@ function render() {
     `).join('') + `</table>`;
   }
 
+  // 4. Kepada
   const mode = document.getElementById('personelMode').value;
   const lampOptions = document.getElementById('lampiranOptions');
   const page2 = document.getElementById('page2');
@@ -249,6 +275,7 @@ function render() {
     `).join('');
   }
 
+  // 5. Untuk
   document.getElementById('prevUntuk').innerHTML = `<table class="sub-table">` + state.untuk.map((u, i) => `
     <tr>
       <td class="sub-no">${i + 1}.</td>
@@ -256,10 +283,12 @@ function render() {
     </tr>
   `).join('') + `</table>`;
 
+  // 6. Tanda Tangan (pertahankan spasi tanggal pada Halaman 1 & Halaman 2)
   const showTtd = document.getElementById('showTtd').checked;
   document.getElementById('ttdFields').style.display = showTtd ? 'block' : 'none';
   const tempat = document.getElementById('tempatSurat').value;
-  const tanggal = document.getElementById('tanggalSurat').value;
+  const tanggalRaw = document.getElementById('tanggalSurat').value;
+  const tanggalSpaced = preserveExactSpaces(tanggalRaw);
   const jabTtd = document.getElementById('jabatanTtd').value;
   const namaTtd = document.getElementById('namaTtd').value;
   const pangkatTtd = document.getElementById('pangkatTtd').value;
@@ -268,7 +297,7 @@ function render() {
     document.getElementById('prevTtd1').innerHTML = `
       <div class="ttd-box">
         <div>Dikeluarkan di ${tempat}</div>
-        <div>pada tanggal ${tanggal}</div>
+        <div class="keep-spaces">pada tanggal ${tanggalSpaced}</div>
         <div style="margin-top:6px;">${jabTtd}</div>
         <div class="ttd-space"></div>
         <div class="ttd-nama">${namaTtd}</div>
@@ -277,7 +306,7 @@ function render() {
     `;
     document.getElementById('prevTtd2').innerHTML = `
       <div class="ttd-box">
-        <div>${tempat}, ${tanggal}</div>
+        <div class="keep-spaces">${tempat}, ${tanggalSpaced}</div>
         <div style="margin-top:4px;">${jabTtd}</div>
         <div class="ttd-space"></div>
         <div class="ttd-nama">${namaTtd}</div>
@@ -289,10 +318,12 @@ function render() {
     document.getElementById('prevTtd2').innerHTML = '';
   }
 
-  document.getElementById('lampPejabat').innerText = document.getElementById('lampiranPejabat').value;
-  document.getElementById('lampNomor').textContent = nomor.replace(/^NOMOR:\s*/i, '');
-  document.getElementById('lampTanggal').innerText = tanggal;
-  document.getElementById('prevJudulLampiran').innerText = document.getElementById('judulLampiran').value;
+  // 7. Lampiran Halaman 2 (nomor & tanggal mengikuti spasi di atas)
+  const nomorLampiranRaw = nomorRaw.replace(/^NOMOR:\s*/i, '');
+  document.getElementById('lampPejabat').textContent = document.getElementById('lampiranPejabat').value;
+  document.getElementById('lampNomor').textContent = preserveExactSpaces(nomorLampiranRaw);
+  document.getElementById('lampTanggal').textContent = tanggalSpaced;
+  document.getElementById('prevJudulLampiran').textContent = document.getElementById('judulLampiran').value;
 
   const lampModel = document.getElementById('lampiranModel').value;
   const tabelLamp = document.getElementById('prevTabelLampiran');
