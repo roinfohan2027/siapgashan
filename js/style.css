@@ -280,8 +280,7 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .kurung-table { width: 100%; border-collapse: collapse; }
 .kurung-table td { padding: 1px 0; vertical-align: middle; }
 .kurung-label { width: 195px; }
-.kurung-colon { width: 12px; text-align: center; }
-.kurung-mark { width: 18px; text-align: center; font-weight: bold; }
+.kurung-mark { width: 22px; text-align: center; font-weight: bold; }
 
 .diperintahkan-title {
   text-align: center;
