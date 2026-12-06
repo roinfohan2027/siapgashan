@@ -206,7 +206,7 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .paper.f4 { width: 215mm; min-height: 330mm; }
 .paper.a4 { width: 210mm; min-height: 297mm; }
 
-/* NOMOR HALAMAN LAMPIRAN LANJUTAN: ANGKA SAJA DI TENGAH ATAS + 2 KALI ENTER KE TABEL */
+/* NOMOR HALAMAN LAMPIRAN LANJUTAN */
 .page-number-top {
   text-align: center;
   font-size: 10.5pt;
@@ -272,7 +272,6 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
   padding-left: 4px !important;
   padding-right: 4px !important;
 }
-
 
 .sub-table { width: 100%; border-collapse: collapse; }
 .sub-table td { vertical-align: top; padding-bottom: 5px; }
@@ -383,14 +382,15 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
   body { background: #fff; }
   .no-print { display: none !important; }
   .workspace { display: block; height: auto; }
-  .preview-panel { padding: 0; gap: 0; }
+  .preview-panel { padding: 0; gap: 0; display: block; }
   .paper {
     box-shadow: none;
     margin: 0;
-    width: 100% !important;
+    width: auto !important;
     min-height: auto !important;
     padding: 0;
   }
   .page-break { page-break-before: always; break-before: page; }
-  .lampiran-table tr { break-inside: avoid; }
+  .lampiran-table { page-break-inside: auto; break-inside: auto; }
+  .lampiran-table tr { page-break-inside: avoid; break-inside: avoid; }
 }
