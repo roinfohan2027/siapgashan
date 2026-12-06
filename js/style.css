@@ -424,16 +424,13 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
     margin: 0;
     width: auto !important;
     min-height: auto !important;
-    max-height: 295mm;
-    overflow: hidden;
     padding: 0;
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
   }
-  .paper + .paper,
-  #lampiranContinuationContainer .paper {
-    page-break-before: always;
-    break-before: page;
+  .paper:last-child {
+    break-after: auto;
+    page-break-after: auto;
   }
   .lampiran-table { page-break-inside: auto; break-inside: auto; }
   .lampiran-table tr { page-break-inside: avoid; break-inside: avoid; }
