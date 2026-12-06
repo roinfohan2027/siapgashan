@@ -37,6 +37,13 @@ function preserveExactSpaces(str) {
   return (str || '').replace(/ /g, '\u00A0');
 }
 
+function getEffectiveGasUrl() {
+  const saved = (localStorage.getItem(GAS_STORAGE_KEY) || '').trim();
+  if (saved) return saved;
+  const fromHtml = (document.body.getAttribute('data-default-gas-url') || '').trim();
+  return fromHtml;
+}
+
 function getStoredPassword() {
   return localStorage.getItem(AUTH_PASS_KEY) || 'kemhan2026';
 }
@@ -109,7 +116,9 @@ function detachEditingDoc() {
 }
 
 window.onload = () => {
-  document.getElementById('gasUrlInput').value = localStorage.getItem(GAS_STORAGE_KEY) || '';
+  const effectiveUrl = getEffectiveGasUrl();
+  document.getElementById('gasUrlInput').value = effectiveUrl;
+
   const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY) || '';
   if (savedLogo) {
     state.logoSrc = savedLogo;
@@ -285,7 +294,6 @@ function formatMultiline(str) {
 }
 
 function render() {
-  // 1. Kop & Logo (logo selalu di kiri teks, posisi blok Tepi/Tengah, ukuran tulisan kop bisa disesuaikan)
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
   const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 56;
@@ -314,13 +322,11 @@ function render() {
     `;
   }
 
-  // 2. Judul & Nomor (pertahankan setiap spasi yang diketik)
   const judul = document.getElementById('judulSurat').value;
   const nomorRaw = document.getElementById('nomorSurat').value;
   document.getElementById('prevJudul').textContent = judul;
   document.getElementById('prevNomor').textContent = preserveExactSpaces(nomorRaw);
 
-  // 3. Pertimbangan & Dasar
   document.getElementById('prevPertimbangan').innerText = document.getElementById('pertimbangan').value;
   const prevDasar = document.getElementById('prevDasar');
   if (state.dasar.length <= 1) {
@@ -334,7 +340,6 @@ function render() {
     `).join('') + `</table>`;
   }
 
-  // 4. Kepada
   const mode = document.getElementById('personelMode').value;
   const lampOptions = document.getElementById('lampiranOptions');
   const page2 = document.getElementById('page2');
@@ -364,7 +369,6 @@ function render() {
     `).join('');
   }
 
-  // 5. Untuk
   document.getElementById('prevUntuk').innerHTML = `<table class="sub-table">` + state.untuk.map((u, i) => `
     <tr>
       <td class="sub-no">${i + 1}.</td>
@@ -372,7 +376,6 @@ function render() {
     </tr>
   `).join('') + `</table>`;
 
-  // 6. Tanda Tangan (pertahankan spasi tanggal pada Halaman 1 & Halaman 2)
   const showTtd = document.getElementById('showTtd').checked;
   document.getElementById('ttdFields').style.display = showTtd ? 'block' : 'none';
   const tempat = document.getElementById('tempatSurat').value;
@@ -407,7 +410,6 @@ function render() {
     document.getElementById('prevTtd2').innerHTML = '';
   }
 
-  // 7. Lampiran Halaman 2 (nomor & tanggal mengikuti spasi di atas)
   const nomorLampiranRaw = nomorRaw.replace(/^NOMOR:\s*/i, '');
   document.getElementById('lampPejabat').textContent = document.getElementById('lampiranPejabat').value;
   document.getElementById('lampNomor').textContent = preserveExactSpaces(nomorLampiranRaw);
@@ -471,7 +473,7 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 function saveGasUrl() {
   const url = document.getElementById('gasUrlInput').value.trim();
   localStorage.setItem(GAS_STORAGE_KEY, url);
-  alert('URL Google Apps Script SIAP GAS HAN berhasil disimpan!');
+  alert('URL /exec Google Apps Script SIAP GAS HAN berhasil disimpan!');
   closeModal('modalSheets');
 }
 
@@ -514,7 +516,6 @@ function upsertLocalJob(jobEntry) {
   try {
     localStorage.setItem(LOCAL_JOBS_KEY, JSON.stringify(jobs));
   } catch (e) {
-    // Jika kuota penuh akibat base64 logo besar, simpan tanpa base64 logo
     const lightEntry = {
       ...jobEntry,
       payload: JSON.stringify({
@@ -547,9 +548,9 @@ async function saveToSheets() {
   currentEditingDocId = docId;
   updateEditingBanner();
 
-  const gasUrl = localStorage.getItem(GAS_STORAGE_KEY);
+  const gasUrl = getEffectiveGasUrl();
   if (!gasUrl) {
-    alert('Pekerjaan tersimpan di riwayat lokal browser (ID: ' + docId + '). Bisa langsung dibuka/diedit lagi di menu Riwayat & Edit atau dihubungkan ke Google Sheets lewat Koneksi Sheets.');
+    alert('Pekerjaan tersimpan di riwayat lokal browser (ID: ' + docId + '). Bisa langsung dibuka/diedit lagi di menu Riwayat & Edit.');
     return;
   }
 
@@ -573,7 +574,7 @@ async function saveToSheets() {
       alert('Pekerjaan berhasil disimpan/diperbarui! ID: ' + (json.id || docId));
     }
   } catch (err) {
-    alert('Tersimpan di riwayat lokal (ID: ' + docId + '), namun gagal mengirim ke Google Sheets. Periksa URL Web App & akses "Anyone".');
+    alert('Tersimpan di riwayat lokal (ID: ' + docId + '), namun gagal mengirim ke Google Sheets. Periksa URL /exec & akses "Anyone".');
   }
 }
 
@@ -583,7 +584,7 @@ async function loadHistory() {
   container.innerHTML = 'Memuat daftar pekerjaan tersimpan...';
 
   let list = JSON.parse(localStorage.getItem(LOCAL_JOBS_KEY) || '[]');
-  const gasUrl = localStorage.getItem(GAS_STORAGE_KEY);
+  const gasUrl = getEffectiveGasUrl();
 
   if (gasUrl) {
     try {
@@ -694,7 +695,7 @@ async function openPegawaiPicker() {
   openModal('modalPegawai');
   const container = document.getElementById('pegawaiContainer');
   let list = JSON.parse(localStorage.getItem(PEGAWAI_LOCAL_KEY) || '[]');
-  const gasUrl = localStorage.getItem(GAS_STORAGE_KEY);
+  const gasUrl = getEffectiveGasUrl();
 
   if (gasUrl) {
     try {
@@ -753,7 +754,7 @@ async function saveNewPegawai() {
   list.push({ nama, pangkat, jabatan });
   localStorage.setItem(PEGAWAI_LOCAL_KEY, JSON.stringify(list));
 
-  const gasUrl = localStorage.getItem(GAS_STORAGE_KEY);
+  const gasUrl = getEffectiveGasUrl();
   if (gasUrl) {
     await fetch(gasUrl, {
       method: 'POST',
