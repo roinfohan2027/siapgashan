@@ -797,6 +797,9 @@ function splitRowsByMeasuredHeight(rowsWithIndex, lampModel, maxHeightPx) {
     probe.style.left = '-99999px';
     probe.style.top = '0';
     probe.style.width = '177mm';
+    probe.style.fontFamily = 'Arial, Helvetica, sans-serif';
+    probe.style.fontSize = '11pt';
+    probe.style.lineHeight = '1.35';
     probe.innerHTML = buildLampiranTableHtml(candidate, lampModel);
     document.body.appendChild(probe);
     const h = probe.getBoundingClientRect().height;
@@ -813,6 +816,12 @@ function splitRowsByMeasuredHeight(rowsWithIndex, lampModel, maxHeightPx) {
   if (current.length > 0) {
     chunks.push(current);
   }
+
+  if (chunks.length > 1 && chunks[chunks.length - 1].length === 1) {
+    const loneRow = chunks.pop()[0];
+    chunks[chunks.length - 1].push(loneRow);
+  }
+
   return chunks;
 }
 
@@ -929,8 +938,8 @@ function render() {
     const allIndexed = state.personel.map((p, idx) => ({ p, num: idx + 1 }));
 
     const pageMmH = paperSize === 'a4' ? 267 : 300;
-    const maxFirstTableH = Math.round((pageMmH - 95) * 3.7795);
-    const maxContTableH = Math.round((pageMmH - 58) * 3.7795);
+    const maxFirstTableH = Math.round((pageMmH - 72) * 3.7795);
+    const maxContTableH = Math.round((pageMmH - 46) * 3.7795);
 
     const initialSplit = splitRowsByMeasuredHeight(allIndexed, lampModel, maxFirstTableH);
 
