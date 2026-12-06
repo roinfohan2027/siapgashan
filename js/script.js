@@ -786,40 +786,43 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
   `;
 }
 
-function splitRowsByMeasuredHeight(rowsWithIndex, lampModel, maxHeightPx) {
+function splitRowsByDirectDomBounds(rowsWithIndex, lampModel, bottomReservePx) {
+  if (rowsWithIndex.length === 0) return [];
+
+  const host = document.createElement('div');
+  host.style.position = 'fixed';
+  host.style.left = '-99999px';
+  host.style.top = '0';
+  host.style.width = '177mm';
+  host.style.fontFamily = 'Arial, Helvetica, sans-serif';
+  host.style.fontSize = '11pt';
+  host.style.lineHeight = '1.35';
+  host.innerHTML = buildLampiranTableHtml(rowsWithIndex, lampModel);
+  document.body.appendChild(host);
+
+  const trList = Array.from(host.querySelectorAll('tbody tr'));
   const chunks = [];
-  let current = [];
+  let startIdx = 0;
+  let pageTop = trList[0] ? trList[0].getBoundingClientRect().top : 0;
 
-  for (let i = 0; i < rowsWithIndex.length; i++) {
-    const candidate = [...current, rowsWithIndex[i]];
-    const probe = document.createElement('div');
-    probe.style.position = 'absolute';
-    probe.style.left = '-99999px';
-    probe.style.top = '0';
-    probe.style.width = '177mm';
-    probe.style.fontFamily = 'Arial, Helvetica, sans-serif';
-    probe.style.fontSize = '11pt';
-    probe.style.lineHeight = '1.35';
-    probe.innerHTML = buildLampiranTableHtml(candidate, lampModel);
-    document.body.appendChild(probe);
-    const h = probe.getBoundingClientRect().height;
-    document.body.removeChild(probe);
-
-    if (h > maxHeightPx && current.length > 0) {
-      chunks.push(current);
-      current = [rowsWithIndex[i]];
-    } else {
-      current = candidate;
+  for (let i = 0; i < trList.length; i++) {
+    const trBottom = trList[i].getBoundingClientRect().bottom;
+    if (trBottom - pageTop > bottomReservePx && i > startIdx) {
+      chunks.push(rowsWithIndex.slice(startIdx, i));
+      startIdx = i;
+      pageTop = trList[i].getBoundingClientRect().top;
     }
   }
 
-  if (current.length > 0) {
-    chunks.push(current);
+  if (startIdx < rowsWithIndex.length) {
+    chunks.push(rowsWithIndex.slice(startIdx));
   }
 
+  document.body.removeChild(host);
+
   if (chunks.length > 1 && chunks[chunks.length - 1].length === 1) {
-    const loneRow = chunks.pop()[0];
-    chunks[chunks.length - 1].push(loneRow);
+    const lone = chunks.pop()[0];
+    chunks[chunks.length - 1].push(lone);
   }
 
   return chunks;
@@ -938,22 +941,22 @@ function render() {
     const allIndexed = state.personel.map((p, idx) => ({ p, num: idx + 1 }));
 
     const pageMmH = paperSize === 'a4' ? 267 : 300;
-    const maxFirstTableH = Math.round((pageMmH - 72) * 3.7795);
-    const maxContTableH = Math.round((pageMmH - 46) * 3.7795);
+    const firstBudgetPx = Math.round((pageMmH - 58) * 3.7795);
+    const contBudgetPx = Math.round((pageMmH - 34) * 3.7795);
 
-    const initialSplit = splitRowsByMeasuredHeight(allIndexed, lampModel, maxFirstTableH);
+    const firstSplit = splitRowsByDirectDomBounds(allIndexed, lampModel, firstBudgetPx);
 
-    if (initialSplit.length <= 1) {
+    if (firstSplit.length <= 1) {
       lampMainFlow.innerHTML = buildLampiranTableHtml(allIndexed, lampModel);
       document.getElementById('prevTtd2').innerHTML = ttdBlockHtml;
     } else {
-      const firstPageRows = initialSplit[0];
+      const firstPageRows = firstSplit[0];
       const remainingRows = allIndexed.slice(firstPageRows.length);
 
       lampMainFlow.innerHTML = buildLampiranTableHtml(firstPageRows, lampModel);
       document.getElementById('prevTtd2').innerHTML = '';
 
-      const contChunks = splitRowsByMeasuredHeight(remainingRows, lampModel, maxContTableH);
+      const contChunks = splitRowsByDirectDomBounds(remainingRows, lampModel, contBudgetPx);
 
       if (prevNextNote1 && contChunks[0] && contChunks[0][0]) {
         const note1 = formatNextPersonPreview(contChunks[0][0]);
