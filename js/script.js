@@ -194,7 +194,7 @@ function formatMultiline(str) {
 }
 
 function render() {
-  // 1. Kop & Logo
+// 1. Kop & Logo
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
   const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 56;
@@ -210,18 +210,28 @@ function render() {
     const l3 = document.getElementById('kopLine3').value;
     const align = document.getElementById('kopAlign').value;
     const lines = [l1, l2, l3].filter(Boolean).join('<br>');
-    if (align === 'left') {
-      kopBox.innerHTML = `
-        <div class="kop-left-wrap">
-          ${logoHtml}
-          <div class="kop-left">${lines}</div>
-        </div>
-      `;
-    } else if (align === 'center-garuda') {
+
+    if (align === 'tengah-logo-atas') {
       const emblem = logoHtml || '<span class="garuda-emblem">🦅</span>';
       kopBox.innerHTML = `<div class="kop-center">${emblem}${lines}</div>`;
+    } else if (align === 'tengah-logo-kiri') {
+      kopBox.innerHTML = `
+        <div class="kop-row-tengah">
+          <div class="kop-left-wrap">
+            ${logoHtml}
+            <div class="kop-left">${lines}</div>
+          </div>
+        </div>
+      `;
     } else {
-      kopBox.innerHTML = `<div class="kop-center">${logoHtml}${lines}</div>`;
+      kopBox.innerHTML = `
+        <div class="kop-row-tepi">
+          <div class="kop-left-wrap">
+            ${logoHtml}
+            <div class="kop-left">${lines}</div>
+          </div>
+        </div>
+      `;
     }
   }
 
