@@ -127,6 +127,7 @@ hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
 }
 .kop-left-wrap {
   display: inline-flex;
+  flex-direction: row;
   align-items: center;
   gap: 10px;
 }
@@ -137,23 +138,10 @@ hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
   font-size: 10.5pt;
   line-height: 1.25;
 }
-.kop-center {
-  text-align: center;
-  font-weight: bold;
-  font-size: 11.5pt;
-  line-height: 1.3;
-}
 .kop-logo-img {
   display: block;
+  flex-shrink: 0;
   object-fit: contain;
-}
-.kop-center .kop-logo-img {
-  margin: 0 auto 5px;
-}
-.garuda-emblem {
-  font-size: 28px;
-  display: block;
-  margin-bottom: 2px;
 }
 
 /* JUDUL (TANPA GARIS BAWAH), NOMOR & SPASI TULIS TANGAN */
