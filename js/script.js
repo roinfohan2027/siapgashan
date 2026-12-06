@@ -914,14 +914,16 @@ function render() {
       document.getElementById('prevTtd2').innerHTML = '';
 
       const contChunks = [];
-      const avgRowH = Math.max(
-        26,
-        tbodyRows
-          .slice(overflowStartIdx)
-          .reduce((sum, r) => sum + r.getBoundingClientRect().height, 0) / remainingRows.length
-      );
-      const usableH = (paperSize === 'a4' ? 267 : 300) * 3.7795 - 95;
-      const rowsPerContPage = Math.max(4, Math.floor(usableH / avgRowH));
+      const measuredHeights = tbodyRows
+        .slice(overflowStartIdx)
+        .map(r => r.getBoundingClientRect().height)
+        .filter(h => h > 0);
+      const avgRowH = measuredHeights.length > 0
+        ? Math.max(40, measuredHeights.reduce((sum, h) => sum + h, 0) / measuredHeights.length)
+        : 44;
+      const pageMmH = paperSize === 'a4' ? 267 : 300;
+      const usableH = pageMmH * 3.7795 - 125;
+      const rowsPerContPage = Math.max(3, Math.floor(usableH / avgRowH));
 
       for (let i = 0; i < remainingRows.length; i += rowsPerContPage) {
         contChunks.push(remainingRows.slice(i, i + rowsPerContPage));
