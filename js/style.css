@@ -173,6 +173,7 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:foc
 input[type="file"] { font-size: 12px; width: 72%; }
 hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.card-actions-inline { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 .checkbox-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 
 .card-item {
@@ -193,16 +194,27 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
   gap: 24px;
 }
 .paper {
+  position: relative;
   background: #fff;
   box-shadow: 0 4px 16px rgba(69, 10, 10, 0.14);
   font-family: Arial, Helvetica, sans-serif;
   font-size: 11pt;
   line-height: 1.35;
   color: #000;
-  padding: 15mm 18mm 15mm 20mm;
+  padding: 15mm 18mm 18mm 20mm;
+  display: flex;
+  flex-direction: column;
 }
 .paper.f4 { width: 215mm; min-height: 330mm; }
 .paper.a4 { width: 210mm; min-height: 297mm; }
+
+.page-number-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  text-align: right;
+  font-size: 9.5pt;
+  color: #333;
+}
 
 /* KOP & LOGO (TANPA GARIS BAWAH, JARAK RAPAT) */
 .kop-box {
@@ -298,6 +310,11 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
   white-space: nowrap;
   margin-bottom: 2px;
 }
+.lampiran-page-sub {
+  font-size: 9.5pt;
+  font-weight: bold;
+  margin-bottom: 2px;
+}
 .lampiran-meta-table {
   border-collapse: collapse;
 }
@@ -333,6 +350,7 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .lampiran-table th { text-align: center; font-weight: bold; }
 .col-num-row td { text-align: center; font-size: 9.5pt; padding: 2px; }
 .text-center { text-align: center; }
+.text-justify { text-align: justify; }
 
 .modal {
   display: none;
@@ -357,6 +375,7 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .modal-lg { width: 760px; }
 .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .add-pegawai-bar { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; margin-bottom: 12px; }
+.add-jabatan-bar { display: grid; grid-template-columns: 1fr 180px auto; gap: 6px; margin-bottom: 12px; }
 
 @media print {
   body { background: #fff; }
