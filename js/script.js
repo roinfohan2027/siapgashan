@@ -1,3 +1,14 @@
+const DEFAULT_JABATAN_MASTER = [
+  { nama: "Kepala Biro Infohan Setjen Kemhan", kategori: "Jabatan Organik" },
+  { nama: "Kepala Bagian Pemberitaan Biro Infohan Setjen Kemhan", kategori: "Jabatan Organik" },
+  { nama: "Kepala Subbagian TU Biro Infohan Setjen Kemhan", kategori: "Jabatan Organik" },
+  { nama: "Penanggung Jawab", kategori: "Jabatan dalam Tim" },
+  { nama: "Komandan Latihan", kategori: "Jabatan dalam Tim" },
+  { nama: "Wakil Komandan Latihan", kategori: "Jabatan dalam Tim" },
+  { nama: "Koordinator Pendamping Peserta", kategori: "Jabatan dalam Tim" },
+  { nama: "Anggota", kategori: "Jabatan dalam Tim" }
+];
+
 let state = {
   logoSrc: "",
   dasar: [
@@ -26,12 +37,22 @@ let state = {
 
 const GAS_STORAGE_KEY = 'siap_gas_han_url';
 const PEGAWAI_LOCAL_KEY = 'siap_gas_han_pegawai';
+const JABATAN_LOCAL_KEY = 'siap_gas_han_jabatan';
 const LOGO_STORAGE_KEY = 'siap_gas_han_logo';
 const AUTH_PASS_KEY = 'siap_gas_han_pass';
 const AUTH_SESSION_KEY = 'siap_gas_han_session';
 const LOCAL_JOBS_KEY = 'siap_gas_han_jobs';
 
 let currentEditingDocId = null;
+let insertPegawaiAtIndex = null;
+
+function escapeAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
 function preserveExactSpaces(str) {
   return (str || '').replace(/ /g, '\u00A0');
@@ -42,6 +63,27 @@ function getEffectiveGasUrl() {
   if (saved) return saved;
   const fromHtml = (document.body.getAttribute('data-default-gas-url') || '').trim();
   return fromHtml;
+}
+
+function getJabatanMasterList() {
+  const raw = localStorage.getItem(JABATAN_LOCAL_KEY);
+  if (!raw) {
+    localStorage.setItem(JABATAN_LOCAL_KEY, JSON.stringify(DEFAULT_JABATAN_MASTER));
+    return [...DEFAULT_JABATAN_MASTER];
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [...DEFAULT_JABATAN_MASTER];
+  } catch (e) {
+    return [...DEFAULT_JABATAN_MASTER];
+  }
+}
+
+function syncJabatanDatalist() {
+  const dl = document.getElementById('masterJabatanList');
+  if (!dl) return;
+  const list = getJabatanMasterList();
+  dl.innerHTML = list.map(j => `<option value="${escapeAttr(j.nama)}"></option>`).join('');
 }
 
 function getStoredPassword() {
@@ -91,6 +133,7 @@ function showApp(user) {
   document.getElementById('appShell').classList.remove('hidden');
   document.getElementById('activeOperatorLabel').textContent =
     'Operator: ' + user + ' • Sistem Informasi Administrasi Penugasan & Gerak Cepat Pertahanan';
+  syncJabatanDatalist();
   updateEditingBanner();
   updatePaperSize();
   renderEditors();
@@ -262,12 +305,16 @@ function renderEditors() {
     <div class="card-item">
       <div class="row-between">
         <small><strong>Personel #${idx + 1}</strong></small>
-        <button type="button" class="btn btn-sm btn-danger" onclick="removePersonel(${idx})">Hapus</button>
+        <div class="card-actions-inline">
+          <button type="button" class="btn btn-sm btn-secondary" onclick="openPegawaiPicker(${idx + 1})">📒 Sisip</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="insertPersonelAt(${idx + 1})">+ Sisip Bawah</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="removePersonel(${idx})">Hapus</button>
+        </div>
       </div>
-      <input type="text" placeholder="Nama & Gelar" value="${p.nama}" oninput="state.personel[${idx}].nama=this.value; render()" />
+      <input type="text" placeholder="Nama & Gelar" value="${escapeAttr(p.nama)}" oninput="state.personel[${idx}].nama=this.value; render()" />
       <textarea rows="2" placeholder="Pangkat/Gol & NRP/NIP" oninput="state.personel[${idx}].pangkat=this.value; render()">${p.pangkat}</textarea>
-      <input type="text" placeholder="Jabatan Organik" value="${p.jabatan}" oninput="state.personel[${idx}].jabatan=this.value; render()" />
-      <input type="text" placeholder="Jabatan dalam Tim / Panitia" value="${p.jabatanTim}" oninput="state.personel[${idx}].jabatanTim=this.value; render()" />
+      <input type="text" list="masterJabatanList" placeholder="Jabatan Organik" value="${escapeAttr(p.jabatan)}" oninput="state.personel[${idx}].jabatan=this.value; render()" />
+      <input type="text" list="masterJabatanList" placeholder="Jabatan dalam Tim / Panitia" value="${escapeAttr(p.jabatanTim)}" oninput="state.personel[${idx}].jabatanTim=this.value; render()" />
     </div>
   `).join('');
 
@@ -298,6 +345,12 @@ function renderEditors() {
 function addDasar() { state.dasar.push(''); renderEditors(); render(); }
 function removeDasar(i) { state.dasar.splice(i, 1); renderEditors(); render(); }
 function addPersonel() { state.personel.push({ nama: '', pangkat: '', jabatan: '', jabatanTim: '' }); renderEditors(); render(); }
+function insertPersonelAt(index) {
+  const safeIdx = Math.max(0, Math.min(state.personel.length, index));
+  state.personel.splice(safeIdx, 0, { nama: '', pangkat: '', jabatan: '', jabatanTim: '' });
+  renderEditors();
+  render();
+}
 function removePersonel(i) { state.personel.splice(i, 1); renderEditors(); render(); }
 function addUntuk() { state.untuk.push(''); renderEditors(); render(); }
 function removeUntuk(i) { state.untuk.splice(i, 1); renderEditors(); render(); }
@@ -306,7 +359,62 @@ function formatMultiline(str) {
   return (str || '').replace(/\n/g, '<br>');
 }
 
+function buildLampiranTableHtml(rowsWithIndex, lampModel) {
+  if (lampModel === 'panitia') {
+    return `
+      <table class="lampiran-table">
+        <thead>
+          <tr>
+            <th style="width:7%;">NO</th>
+            <th style="width:23%;">NAMA</th>
+            <th style="width:18%;">PANGKAT/GOL<br>NRP/NIP</th>
+            <th style="width:32%;">JABATAN</th>
+            <th style="width:20%;">JABATAN<br>DALAM TIM</th>
+          </tr>
+          <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+        </thead>
+        <tbody>
+          ${rowsWithIndex.map(({ p, num }) => `
+            <tr>
+              <td class="text-center">${num}.</td>
+              <td>${p.nama}</td>
+              <td class="text-center">${formatMultiline(p.pangkat)}</td>
+              <td class="text-justify">${p.jabatan}</td>
+              <td class="text-center">${p.jabatanTim}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  return `
+    <table class="lampiran-table">
+      <thead>
+        <tr>
+          <th style="width:7%;">NO</th>
+          <th style="width:27%;">NAMA</th>
+          <th style="width:22%;">PANGKAT/GOL<br>NRP/NIP</th>
+          <th style="width:44%;">JABATAN</th>
+        </tr>
+        <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+      </thead>
+      <tbody>
+        ${rowsWithIndex.map(({ p, num }) => `
+          <tr>
+            <td class="text-center">${num}.</td>
+            <td>${p.nama}</td>
+            <td class="text-center">${formatMultiline(p.pangkat)}</td>
+            <td class="text-justify">${p.jabatan}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
 function render() {
+  const paperSize = document.getElementById('paperSize').value.toLowerCase();
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
   const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 56;
@@ -355,39 +463,8 @@ function render() {
 
   const mode = document.getElementById('personelMode').value;
   const lampOptions = document.getElementById('lampiranOptions');
-  const page2 = document.getElementById('page2');
+  const lampContainer = document.getElementById('lampiranPagesContainer');
   const prevKepada = document.getElementById('prevKepada');
-
-  if (mode === 'lampiran') {
-    lampOptions.style.display = 'block';
-    page2.style.display = 'block';
-    prevKepada.innerHTML = `
-      <table class="kurung-table">
-        <tr><td class="kurung-label">Nama</td><td class="kurung-mark">)</td><td></td></tr>
-        <tr><td class="kurung-label">Pangkat/Korp/Gol/NRP/NIP</td><td class="kurung-mark">)</td><td><strong>sesuai daftar terlampir</strong></td></tr>
-        <tr><td class="kurung-label">Jabatan</td><td class="kurung-mark">)</td><td></td></tr>
-      </table>
-    `;
-  } else {
-    lampOptions.style.display = 'none';
-    page2.style.display = 'none';
-    prevKepada.innerHTML = state.personel.map((p, idx) => `
-      <table class="sub-table" style="margin-bottom:6px;">
-        ${state.personel.length > 1
-          ? `<tr><td class="sub-no" rowspan="3">${idx + 1}.</td><td style="width:185px;">Nama</td><td style="width:12px;">:</td><td><strong>${p.nama}</strong></td></tr>`
-          : `<tr><td style="width:195px;">Nama</td><td style="width:12px;">:</td><td><strong>${p.nama}</strong></td></tr>`}
-        <tr><td>Pangkat/Korp/Gol/NRP/NIP</td><td>:</td><td>${p.pangkat.replace(/\n/g, ' / ')}</td></tr>
-        <tr><td>Jabatan</td><td>:</td><td>${p.jabatan}</td></tr>
-      </table>
-    `).join('');
-  }
-
-  document.getElementById('prevUntuk').innerHTML = `<table class="sub-table">` + state.untuk.map((u, i) => `
-    <tr>
-      <td class="sub-no">${i + 1}.</td>
-      <td class="justify">${u}</td>
-    </tr>
-  `).join('') + `</table>`;
 
   const showTtd = document.getElementById('showTtd').checked;
   document.getElementById('ttdFields').style.display = showTtd ? 'block' : 'none';
@@ -398,8 +475,28 @@ function render() {
   const namaTtd = document.getElementById('namaTtd').value;
   const pangkatTtd = document.getElementById('pangkatTtd').value;
 
-  if (showTtd) {
-    document.getElementById('prevTtd1').innerHTML = `
+  const ttdBlockHtml = showTtd ? `
+    <div class="ttd-box">
+      <div class="keep-spaces">${tempat}, ${tanggalSpaced}</div>
+      <div style="margin-top:4px;">${jabTtd}</div>
+      <div class="ttd-space"></div>
+      <div class="ttd-nama">${namaTtd}</div>
+      <div>${pangkatTtd}</div>
+    </div>
+  ` : '';
+
+  if (mode === 'lampiran') {
+    lampOptions.style.display = 'block';
+    lampContainer.style.display = 'block';
+    prevKepada.innerHTML = `
+      <table class="kurung-table">
+        <tr><td class="kurung-label">Nama</td><td class="kurung-mark">)</td><td></td></tr>
+        <tr><td class="kurung-label">Pangkat/Korp/Gol/NRP/NIP</td><td class="kurung-mark">)</td><td><strong>sesuai daftar terlampir</strong></td></tr>
+        <tr><td class="kurung-label">Jabatan</td><td class="kurung-mark">)</td><td></td></tr>
+      </table>
+    `;
+
+    document.getElementById('prevTtd1').innerHTML = showTtd ? `
       <div class="ttd-box">
         <div>Dikeluarkan di ${tempat}</div>
         <div class="keep-spaces">pada tanggal ${tanggalSpaced}</div>
@@ -408,82 +505,169 @@ function render() {
         <div class="ttd-nama">${namaTtd}</div>
         <div>${pangkatTtd}</div>
       </div>
-    `;
-    document.getElementById('prevTtd2').innerHTML = `
+    ` : '';
+
+    const rowsPerPage = Math.max(5, Math.min(30, parseInt(document.getElementById('rowsPerLampiranPage').value, 10) || 12));
+    const indexedPersonel = state.personel.map((p, idx) => ({ p, num: idx + 1 }));
+    const chunks = [];
+    for (let i = 0; i < indexedPersonel.length; i += rowsPerPage) {
+      chunks.push(indexedPersonel.slice(i, i + rowsPerPage));
+    }
+    if (chunks.length === 0) chunks.push([]);
+
+    const pejabatLamp = document.getElementById('lampiranPejabat').value;
+    const nomorLampiranSpaced = preserveExactSpaces(nomorRaw.replace(/^NOMOR:\s*/i, ''));
+    const judulLampHtml = formatMultiline(document.getElementById('judulLampiran').value);
+    const lampModel = document.getElementById('lampiranModel').value;
+
+    lampContainer.innerHTML = chunks.map((chunk, cIdx) => {
+      const docPageNumber = cIdx + 2;
+      const isLastLampPage = cIdx === chunks.length - 1;
+      const lanjutanLabel = chunks.length > 1
+        ? `<div class="lampiran-page-sub">Halaman Lampiran ${cIdx + 1} dari ${chunks.length}</div>`
+        : '';
+
+      return `
+        <div class="paper ${paperSize} page-break">
+          <div class="lampiran-header">
+            <div class="lampiran-meta">
+              ${lanjutanLabel}
+              <div class="lampiran-satu-baris">Lampiran Surat Perintah <span>${pejabatLamp}</span></div>
+              <table class="lampiran-meta-table">
+                <tr><td>Nomor</td><td>:</td><td class="keep-spaces">${nomorLampiranSpaced}</td></tr>
+                <tr><td>Tanggal</td><td>:</td><td class="keep-spaces">${tanggalSpaced}</td></tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="lampiran-title">${judulLampHtml}</div>
+          ${buildLampiranTableHtml(chunk, lampModel)}
+          <div class="ttd-wrapper">${isLastLampPage ? ttdBlockHtml : ''}</div>
+          <div class="page-number-footer">Halaman ${docPageNumber}</div>
+        </div>
+      `;
+    }).join('');
+  } else {
+    lampOptions.style.display = 'none';
+    lampContainer.style.display = 'none';
+    lampContainer.innerHTML = '';
+    prevKepada.innerHTML = state.personel.map((p, idx) => `
+      <table class="sub-table" style="margin-bottom:6px;">
+        ${state.personel.length > 1
+          ? `<tr><td class="sub-no" rowspan="3">${idx + 1}.</td><td style="width:185px;">Nama</td><td style="width:12px;">:</td><td><strong>${p.nama}</strong></td></tr>`
+          : `<tr><td style="width:195px;">Nama</td><td style="width:12px;">:</td><td><strong>${p.nama}</strong></td></tr>`}
+        <tr><td>Pangkat/Korp/Gol/NRP/NIP</td><td>:</td><td>${p.pangkat.replace(/\n/g, ' / ')}</td></tr>
+        <tr><td class="text-justify">Jabatan</td><td>:</td><td class="text-justify">${p.jabatan}</td></tr>
+      </table>
+    `).join('');
+
+    document.getElementById('prevTtd1').innerHTML = showTtd ? `
       <div class="ttd-box">
-        <div class="keep-spaces">${tempat}, ${tanggalSpaced}</div>
-        <div style="margin-top:4px;">${jabTtd}</div>
+        <div>Dikeluarkan di ${tempat}</div>
+        <div class="keep-spaces">pada tanggal ${tanggalSpaced}</div>
+        <div style="margin-top:6px;">${jabTtd}</div>
         <div class="ttd-space"></div>
         <div class="ttd-nama">${namaTtd}</div>
         <div>${pangkatTtd}</div>
       </div>
-    `;
-  } else {
-    document.getElementById('prevTtd1').innerHTML = '';
-    document.getElementById('prevTtd2').innerHTML = '';
+    ` : '';
   }
 
-  const nomorLampiranRaw = nomorRaw.replace(/^NOMOR:\s*/i, '');
-  document.getElementById('lampPejabat').textContent = document.getElementById('lampiranPejabat').value;
-  document.getElementById('lampNomor').textContent = preserveExactSpaces(nomorLampiranRaw);
-  document.getElementById('lampTanggal').textContent = tanggalSpaced;
-  document.getElementById('prevJudulLampiran').innerHTML = formatMultiline(
-    document.getElementById('judulLampiran').value
-  );
+  document.getElementById('prevUntuk').innerHTML = `<table class="sub-table">` + state.untuk.map((u, i) => `
+    <tr>
+      <td class="sub-no">${i + 1}.</td>
+      <td class="justify">${u}</td>
+    </tr>
+  `).join('') + `</table>`;
 
-  const lampModel = document.getElementById('lampiranModel').value;
-  const tabelLamp = document.getElementById('prevTabelLampiran');
-  if (lampModel === 'panitia') {
-    tabelLamp.innerHTML = `
-      <thead>
-        <tr>
-          <th style="width:6%;">NO</th>
-          <th style="width:24%;">NAMA</th>
-          <th style="width:18%;">PANGKAT/GOL<br>NRP/NIP</th>
-          <th style="width:32%;">JABATAN</th>
-          <th style="width:20%;">JABATAN<br>DALAM TIM</th>
-        </tr>
-        <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
-      </thead>
-      <tbody>
-        ${state.personel.map((p, i) => `
-          <tr>
-            <td class="text-center">${i + 1}</td>
-            <td>${p.nama}</td>
-            <td class="text-center">${formatMultiline(p.pangkat)}</td>
-            <td>${p.jabatan}</td>
-            <td class="text-center">${p.jabatanTim}</td>
-          </tr>
-        `).join('')}
-      </tbody>
-    `;
-  } else {
-    tabelLamp.innerHTML = `
-      <thead>
-        <tr>
-          <th style="width:6%;">NO</th>
-          <th style="width:28%;">NAMA</th>
-          <th style="width:22%;">PANGKAT/GOL<br>NRP/NIP</th>
-          <th style="width:44%;">JABATAN</th>
-        </tr>
-        <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td></tr>
-      </thead>
-      <tbody>
-        ${state.personel.map((p, i) => `
-          <tr>
-            <td class="text-center">${i + 1}</td>
-            <td>${p.nama}</td>
-            <td class="text-center">${formatMultiline(p.pangkat)}</td>
-            <td>${p.jabatan}</td>
-          </tr>
-        `).join('')}
-      </tbody>
-    `;
-  }
+  const footer1 = document.getElementById('pageNum1');
+  if (footer1) footer1.textContent = 'Halaman 1';
 }
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openJabatanModal() {
+  openModal('modalJabatan');
+  renderJabatanList();
+}
+
+function renderJabatanList() {
+  const container = document.getElementById('jabatanContainer');
+  const list = getJabatanMasterList();
+  if (list.length === 0) {
+    container.innerHTML = '<p>Belum ada data jabatan tersimpan.</p>';
+    return;
+  }
+  container.innerHTML = `
+    <table class="lampiran-table">
+      <thead>
+        <tr>
+          <th style="width:8%;">NO</th>
+          <th>NAMA JABATAN</th>
+          <th style="width:24%;">KATEGORI</th>
+          <th style="width:22%;">AKSI</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${list.map((j, idx) => `
+          <tr>
+            <td class="text-center">${idx + 1}.</td>
+            <td>${j.nama}</td>
+            <td class="text-center">${j.kategori || 'Umum'}</td>
+            <td class="text-center">
+              <button type="button" class="btn btn-sm btn-primary" onclick="applyJabatanToLastPersonel(${idx})">Pakai</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteJabatan(${idx})">Hapus</button>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function saveNewJabatan() {
+  const nama = (document.getElementById('newJabNama').value || '').trim();
+  const kategori = document.getElementById('newJabKategori').value || 'Organik & Tim';
+  if (!nama) return;
+
+  const list = getJabatanMasterList();
+  if (!list.some(item => item.nama.toLowerCase() === nama.toLowerCase())) {
+    list.push({ nama, kategori });
+    localStorage.setItem(JABATAN_LOCAL_KEY, JSON.stringify(list));
+  }
+
+  document.getElementById('newJabNama').value = '';
+  syncJabatanDatalist();
+  renderJabatanList();
+}
+
+function deleteJabatan(idx) {
+  const list = getJabatanMasterList();
+  list.splice(idx, 1);
+  localStorage.setItem(JABATAN_LOCAL_KEY, JSON.stringify(list));
+  syncJabatanDatalist();
+  renderJabatanList();
+}
+
+function applyJabatanToLastPersonel(idx) {
+  const list = getJabatanMasterList();
+  const jab = list[idx];
+  if (!jab) return;
+  if (state.personel.length === 0) {
+    state.personel.push({ nama: '', pangkat: '', jabatan: jab.nama, jabatanTim: '' });
+  } else {
+    const target = state.personel[state.personel.length - 1];
+    if ((jab.kategori || '').includes('Tim')) {
+      target.jabatanTim = jab.nama;
+    } else {
+      target.jabatan = jab.nama;
+    }
+  }
+  renderEditors();
+  render();
+  closeModal('modalJabatan');
+}
 
 function saveGasUrl() {
   const url = document.getElementById('gasUrlInput').value.trim();
@@ -508,6 +692,7 @@ function buildPayload() {
     pertimbangan: document.getElementById('pertimbangan').value,
     personelMode: document.getElementById('personelMode').value,
     lampiranModel: document.getElementById('lampiranModel').value,
+    rowsPerLampiranPage: document.getElementById('rowsPerLampiranPage').value,
     lampiranPejabat: document.getElementById('lampiranPejabat').value,
     judulLampiran: document.getElementById('judulLampiran').value,
     showTtd: document.getElementById('showTtd').checked,
@@ -685,6 +870,7 @@ function restoreHistory(idx) {
   document.getElementById('pertimbangan').value = data.pertimbangan || '';
   document.getElementById('personelMode').value = data.personelMode || 'lampiran';
   document.getElementById('lampiranModel').value = data.lampiranModel || 'panitia';
+  if (data.rowsPerLampiranPage) document.getElementById('rowsPerLampiranPage').value = data.rowsPerLampiranPage;
   document.getElementById('lampiranPejabat').value = data.lampiranPejabat || 'Karo Infohan Setjen Kemhan';
   document.getElementById('judulLampiran').value = data.judulLampiran || '';
   document.getElementById('showTtd').checked = data.showTtd !== false;
@@ -706,7 +892,20 @@ function restoreHistory(idx) {
   closeModal('modalHistory');
 }
 
-async function openPegawaiPicker() {
+function closePegawaiModal() {
+  insertPegawaiAtIndex = null;
+  closeModal('modalPegawai');
+}
+
+async function openPegawaiPicker(targetIndex = null) {
+  insertPegawaiAtIndex = targetIndex;
+  const titleEl = document.getElementById('pegawaiModalTitle');
+  if (titleEl) {
+    titleEl.textContent = targetIndex !== null
+      ? `Database Master Pegawai (Sisip ke Urutan #${targetIndex + 1})`
+      : 'Database Master Pegawai';
+  }
+
   openModal('modalPegawai');
   const container = document.getElementById('pegawaiContainer');
   let list = JSON.parse(localStorage.getItem(PEGAWAI_LOCAL_KEY) || '[]');
@@ -737,8 +936,8 @@ async function openPegawaiPicker() {
           <tr>
             <td>${p.nama}</td>
             <td>${p.pangkat}</td>
-            <td>${p.jabatan}</td>
-            <td><button type="button" class="btn btn-sm btn-primary" onclick="pickPegawai(${i})">+ Pilih</button></td>
+            <td class="text-justify">${p.jabatan}</td>
+            <td class="text-center"><button type="button" class="btn btn-sm btn-primary" onclick="pickPegawai(${i})">+ Pilih</button></td>
           </tr>
         `).join('')}
       </tbody>
@@ -748,12 +947,21 @@ async function openPegawaiPicker() {
 
 function pickPegawai(i) {
   const p = window._pegawaiCache[i];
-  state.personel.push({
+  const entry = {
     nama: p.nama,
     pangkat: p.pangkat,
     jabatan: p.jabatan,
     jabatanTim: 'Anggota'
-  });
+  };
+
+  if (insertPegawaiAtIndex !== null) {
+    const safeIdx = Math.max(0, Math.min(state.personel.length, insertPegawaiAtIndex));
+    state.personel.splice(safeIdx, 0, entry);
+  } else {
+    state.personel.push(entry);
+  }
+
+  insertPegawaiAtIndex = null;
   renderEditors();
   render();
   closeModal('modalPegawai');
@@ -780,5 +988,5 @@ async function saveNewPegawai() {
   document.getElementById('newPegNama').value = '';
   document.getElementById('newPegPangkat').value = '';
   document.getElementById('newPegJabatan').value = '';
-  openPegawaiPicker();
+  openPegawaiPicker(insertPegawaiAtIndex);
 }
