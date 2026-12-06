@@ -203,10 +203,11 @@ function formatMultiline(str) {
 
 function render() {
 
-   // 1. Kop & Logo (logo selalu di kiri teks, posisi blok bisa Tepi atau Tengah)
+ // 1. Kop & Logo (logo selalu di kiri teks, ukuran tulisan kop bisa disesuaikan)
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
   const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 56;
+  const kopFont = parseFloat(document.getElementById('kopFontSize').value) || 13;
   const logoHtml = state.logoSrc
     ? `<img src="${state.logoSrc}" alt="Logo Kop" class="kop-logo-img" style="height:${logoH}px; width:auto;" />`
     : '';
@@ -225,7 +226,7 @@ function render() {
       <div class="${rowClass}">
         <div class="kop-left-wrap">
           ${logoHtml}
-          <div class="kop-left">${lines}</div>
+          <div class="kop-left" style="font-size:${kopFont}pt;">${lines}</div>
         </div>
       </div>
     `;
