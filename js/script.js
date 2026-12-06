@@ -27,10 +27,85 @@ let state = {
 const GAS_STORAGE_KEY = 'siap_gas_han_url';
 const PEGAWAI_LOCAL_KEY = 'siap_gas_han_pegawai';
 const LOGO_STORAGE_KEY = 'siap_gas_han_logo';
+const AUTH_PASS_KEY = 'siap_gas_han_pass';
+const AUTH_SESSION_KEY = 'siap_gas_han_session';
+const LOCAL_JOBS_KEY = 'siap_gas_han_jobs';
 
-// Konversi setiap spasi biasa menjadi non-breaking space (\u00A0) agar tidak menyusut saat dirender/dicetak
+let currentEditingDocId = null;
+
 function preserveExactSpaces(str) {
   return (str || '').replace(/ /g, '\u00A0');
+}
+
+function getStoredPassword() {
+  return localStorage.getItem(AUTH_PASS_KEY) || 'kemhan2026';
+}
+
+function handleLogin() {
+  const user = (document.getElementById('loginUserInput').value || '').trim() || 'Operator';
+  const pass = document.getElementById('loginPassInput').value || '';
+  const errEl = document.getElementById('loginError');
+
+  if (pass !== getStoredPassword()) {
+    errEl.textContent = 'Sandi tidak sesuai. Coba lagi atau gunakan sandi bawaan.';
+    return;
+  }
+
+  errEl.textContent = '';
+  localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ user, loggedIn: true }));
+  showApp(user);
+}
+
+function logout() {
+  localStorage.removeItem(AUTH_SESSION_KEY);
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginPassInput').value = '';
+}
+
+function openPasswordModal() {
+  document.getElementById('newPassInput').value = '';
+  openModal('modalPassword');
+}
+
+function saveNewPassword() {
+  const nextPass = (document.getElementById('newPassInput').value || '').trim();
+  if (nextPass.length < 4) {
+    alert('Sandi minimal 4 karakter.');
+    return;
+  }
+  localStorage.setItem(AUTH_PASS_KEY, nextPass);
+  alert('Sandi login berhasil diperbarui!');
+  closeModal('modalPassword');
+}
+
+function showApp(user) {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+  document.getElementById('activeOperatorLabel').textContent =
+    'Operator: ' + user + ' • Sistem Informasi Administrasi Penugasan & Gerak Cepat Pertahanan';
+  updateEditingBanner();
+  updatePaperSize();
+  renderEditors();
+  render();
+}
+
+function updateEditingBanner() {
+  const banner = document.getElementById('editingBanner');
+  const idEl = document.getElementById('editingDocId');
+  if (currentEditingDocId) {
+    idEl.textContent = currentEditingDocId;
+    banner.classList.remove('hidden');
+  } else {
+    idEl.textContent = '-';
+    banner.classList.add('hidden');
+  }
+}
+
+function detachEditingDoc() {
+  currentEditingDocId = null;
+  updateEditingBanner();
+  alert('Mode edit dilepas. Menyimpan berikutnya akan membuat ID surat baru.');
 }
 
 window.onload = () => {
@@ -42,9 +117,15 @@ window.onload = () => {
       document.getElementById('logoUrlInput').value = savedLogo;
     }
   }
-  updatePaperSize();
-  renderEditors();
-  render();
+
+  const session = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null');
+  if (session && session.loggedIn) {
+    document.getElementById('loginUserInput').value = session.user || 'Admin Infohan';
+    showApp(session.user || 'Admin Infohan');
+  } else {
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('appShell').classList.add('hidden');
+  }
 };
 
 function handleLogoUpload(event) {
@@ -95,6 +176,8 @@ function switchTab(tabId, btn) {
 
 function newDocument() {
   if (!confirm('Buat draf surat perintah baru?')) return;
+  currentEditingDocId = null;
+  updateEditingBanner();
   document.getElementById('nomorSurat').value = 'NOMOR: SPRIN/      /      /2026';
   document.getElementById('pertimbangan').value = 'bahwa dalam rangka ... perlu dikeluarkan Surat Perintah.';
   document.getElementById('tanggalSurat').value = '      Desember 2026';
@@ -160,7 +243,7 @@ function renderEditors() {
     <div class="card-item">
       <div class="row-between">
         <small><strong>Dasar ${state.dasar.length > 1 ? String.fromCharCode(97 + idx) + '.' : '(Tunggal)'}</strong></small>
-        <button class="btn btn-sm btn-danger" onclick="removeDasar(${idx})">Hapus</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="removeDasar(${idx})">Hapus</button>
       </div>
       <textarea rows="2" oninput="state.dasar[${idx}]=this.value; render()">${item}</textarea>
     </div>
@@ -170,7 +253,7 @@ function renderEditors() {
     <div class="card-item">
       <div class="row-between">
         <small><strong>Personel #${idx + 1}</strong></small>
-        <button class="btn btn-sm btn-danger" onclick="removePersonel(${idx})">Hapus</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="removePersonel(${idx})">Hapus</button>
       </div>
       <input type="text" placeholder="Nama & Gelar" value="${p.nama}" oninput="state.personel[${idx}].nama=this.value; render()" />
       <textarea rows="2" placeholder="Pangkat/Gol & NRP/NIP" oninput="state.personel[${idx}].pangkat=this.value; render()">${p.pangkat}</textarea>
@@ -183,7 +266,7 @@ function renderEditors() {
     <div class="card-item">
       <div class="row-between">
         <small><strong>Poin ${idx + 1}</strong></small>
-        <button class="btn btn-sm btn-danger" onclick="removeUntuk(${idx})">Hapus</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="removeUntuk(${idx})">Hapus</button>
       </div>
       <textarea rows="2" oninput="state.untuk[${idx}]=this.value; render()">${u}</textarea>
     </div>
@@ -202,7 +285,7 @@ function formatMultiline(str) {
 }
 
 function render() {
-  // 1. Kop & Logo (logo selalu di kiri teks, ukuran tulisan kop bisa disesuaikan)
+  // 1. Kop & Logo (logo selalu di kiri teks, posisi blok Tepi/Tengah, ukuran tulisan kop bisa disesuaikan)
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
   const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 56;
@@ -392,14 +475,9 @@ function saveGasUrl() {
   closeModal('modalSheets');
 }
 
-async function saveToSheets() {
-  const gasUrl = localStorage.getItem(GAS_STORAGE_KEY);
-  if (!gasUrl) {
-    openModal('modalSheets');
-    return;
-  }
-
-  const payload = {
+function buildPayload() {
+  const stateWithoutHeavyLogo = { ...state };
+  return {
     paperSize: document.getElementById('paperSize').value,
     kopPreset: document.getElementById('kopPreset').value,
     kopLine1: document.getElementById('kopLine1').value,
@@ -421,14 +499,66 @@ async function saveToSheets() {
     jabatanTtd: document.getElementById('jabatanTtd').value,
     namaTtd: document.getElementById('namaTtd').value,
     pangkatTtd: document.getElementById('pangkatTtd').value,
-    state: state
+    state: stateWithoutHeavyLogo
   };
+}
+
+function upsertLocalJob(jobEntry) {
+  const jobs = JSON.parse(localStorage.getItem(LOCAL_JOBS_KEY) || '[]');
+  const idx = jobs.findIndex(item => item.id === jobEntry.id);
+  if (idx >= 0) {
+    jobs[idx] = jobEntry;
+  } else {
+    jobs.unshift(jobEntry);
+  }
+  try {
+    localStorage.setItem(LOCAL_JOBS_KEY, JSON.stringify(jobs));
+  } catch (e) {
+    // Jika kuota penuh akibat base64 logo besar, simpan tanpa base64 logo
+    const lightEntry = {
+      ...jobEntry,
+      payload: JSON.stringify({
+        ...JSON.parse(jobEntry.payload),
+        state: { ...state, logoSrc: '' }
+      })
+    };
+    if (idx >= 0) jobs[idx] = lightEntry;
+    else jobs[0] = lightEntry;
+    localStorage.setItem(LOCAL_JOBS_KEY, JSON.stringify(jobs));
+  }
+}
+
+async function saveToSheets() {
+  const payload = buildPayload();
+  const docId = currentEditingDocId || ('SPRIN-' + Date.now());
+  const jobRecord = {
+    id: docId,
+    timestamp: new Date().toLocaleString('id-ID'),
+    nomor: payload.nomorSurat,
+    tanggal: payload.tanggalSurat,
+    kop: payload.kopPreset,
+    judul: payload.judulSurat,
+    tugas: state.untuk[0] || '',
+    jumlah: state.personel.length + ' orang',
+    payload: JSON.stringify(payload)
+  };
+
+  upsertLocalJob(jobRecord);
+  currentEditingDocId = docId;
+  updateEditingBanner();
+
+  const gasUrl = localStorage.getItem(GAS_STORAGE_KEY);
+  if (!gasUrl) {
+    alert('Pekerjaan tersimpan di riwayat lokal browser (ID: ' + docId + '). Bisa langsung dibuka/diedit lagi di menu Riwayat & Edit atau dihubungkan ke Google Sheets lewat Koneksi Sheets.');
+    return;
+  }
 
   try {
     const res = await fetch(gasUrl, {
       method: 'POST',
       body: JSON.stringify({
         action: 'saveSpt',
+        id: docId,
         nomor: payload.nomorSurat,
         tanggal: payload.tanggalSurat,
         kop: payload.kopPreset,
@@ -440,57 +570,98 @@ async function saveToSheets() {
     });
     const json = await res.json();
     if (json.status === 'success') {
-      alert('Berhasil disimpan ke Google Sheets! ID: ' + json.id);
+      alert('Pekerjaan berhasil disimpan/diperbarui! ID: ' + (json.id || docId));
     }
   } catch (err) {
-    alert('Gagal menyimpan ke Google Sheets. Periksa URL Web App dan pengaturan akses "Anyone".');
+    alert('Tersimpan di riwayat lokal (ID: ' + docId + '), namun gagal mengirim ke Google Sheets. Periksa URL Web App & akses "Anyone".');
   }
 }
 
 async function loadHistory() {
-  const gasUrl = localStorage.getItem(GAS_STORAGE_KEY);
-  if (!gasUrl) { openModal('modalSheets'); return; }
   openModal('modalHistory');
   const container = document.getElementById('historyContainer');
-  container.innerHTML = 'Mengambil riwayat dari Google Sheets...';
+  container.innerHTML = 'Memuat daftar pekerjaan tersimpan...';
 
-  try {
-    const res = await fetch(gasUrl + '?action=getAll');
-    const json = await res.json();
-    if (!json.data || json.data.length === 0) {
-      container.innerHTML = '<p>Belum ada riwayat surat tersimpan.</p>';
-      return;
-    }
-    window._historyCache = json.data;
-    container.innerHTML = `
-      <table class="lampiran-table" style="margin-top:10px;">
-        <thead><tr><th>Waktu</th><th>Nomor Surat</th><th>Tanggal</th><th>Personel</th><th>Aksi</th></tr></thead>
-        <tbody>
-          ${json.data.map((row, idx) => `
-            <tr>
-              <td>${row.timestamp}</td>
-              <td><strong>${row.nomor}</strong></td>
-              <td>${row.tanggal}</td>
-              <td>${row.jumlah}</td>
-              <td><button class="btn btn-sm btn-primary" onclick="restoreHistory(${idx})">Muat Surat</button></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-  } catch (e) {
-    container.innerHTML = '<p>Gagal mengambil data dari Google Sheets.</p>';
+  let list = JSON.parse(localStorage.getItem(LOCAL_JOBS_KEY) || '[]');
+  const gasUrl = localStorage.getItem(GAS_STORAGE_KEY);
+
+  if (gasUrl) {
+    try {
+      const res = await fetch(gasUrl + '?action=getAll');
+      const json = await res.json();
+      if (json.data && Array.isArray(json.data)) {
+        const mergedMap = new Map();
+        list.forEach(item => mergedMap.set(item.id || item.nomor + item.timestamp, item));
+        json.data.forEach(item => {
+          const key = item.id || item.nomor + item.timestamp;
+          if (!mergedMap.has(key)) mergedMap.set(key, item);
+        });
+        list = Array.from(mergedMap.values());
+      }
+    } catch (e) {}
   }
+
+  if (list.length === 0) {
+    container.innerHTML = '<p>Belum ada pekerjaan tersimpan. Klik <strong>Simpan Pekerjaan</strong> di atas untuk menyimpan draf.</p>';
+    return;
+  }
+
+  window._historyCache = list;
+  container.innerHTML = `
+    <table class="lampiran-table" style="margin-top:10px;">
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>Nomor Surat</th>
+          <th>Tanggal</th>
+          <th>Personel</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${list.map((row, idx) => `
+          <tr>
+            <td>${row.timestamp || '-'}</td>
+            <td><strong>${row.nomor || '-'}</strong></td>
+            <td>${row.tanggal || '-'}</td>
+            <td>${row.jumlah || '-'}</td>
+            <td>
+              <button type="button" class="btn btn-sm btn-primary" onclick="restoreHistory(${idx})">✏️ Buka &amp; Edit</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteLocalJob(${idx})">Hapus</button>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function deleteLocalJob(idx) {
+  const target = window._historyCache[idx];
+  if (!target || !confirm('Hapus pekerjaan ini dari riwayat lokal?')) return;
+  const jobs = JSON.parse(localStorage.getItem(LOCAL_JOBS_KEY) || '[]');
+  const filtered = jobs.filter(j => j.id !== target.id);
+  localStorage.setItem(LOCAL_JOBS_KEY, JSON.stringify(filtered));
+  if (currentEditingDocId === target.id) {
+    currentEditingDocId = null;
+    updateEditingBanner();
+  }
+  loadHistory();
 }
 
 function restoreHistory(idx) {
-  const data = JSON.parse(window._historyCache[idx].payload);
+  const row = window._historyCache[idx];
+  const data = typeof row.payload === 'string' ? JSON.parse(row.payload) : row.payload;
+
+  currentEditingDocId = row.id || ('SPRIN-' + Date.now());
+  updateEditingBanner();
+
   document.getElementById('paperSize').value = data.paperSize || 'F4';
   document.getElementById('kopPreset').value = data.kopPreset || 'infohan';
   document.getElementById('kopLine1').value = data.kopLine1 || '';
   document.getElementById('kopLine2').value = data.kopLine2 || '';
   document.getElementById('kopLine3').value = data.kopLine3 || '';
-  document.getElementById('kopAlign').value = data.kopAlign || 'left';
+  document.getElementById('kopAlign').value = data.kopAlign || 'tepi';
   if (data.logoHeight) document.getElementById('logoHeight').value = data.logoHeight;
   if (data.kopFontSize) document.getElementById('kopFontSize').value = data.kopFontSize;
   document.getElementById('judulSurat').value = data.judulSurat || '';
@@ -506,7 +677,12 @@ function restoreHistory(idx) {
   document.getElementById('jabatanTtd').value = data.jabatanTtd || '';
   document.getElementById('namaTtd').value = data.namaTtd || '';
   document.getElementById('pangkatTtd').value = data.pangkatTtd || '';
-  state = data.state;
+
+  const previousLogo = state.logoSrc;
+  state = data.state || state;
+  if (!state.logoSrc && previousLogo) {
+    state.logoSrc = previousLogo;
+  }
 
   updatePaperSize();
   renderEditors();
@@ -546,7 +722,7 @@ async function openPegawaiPicker() {
             <td>${p.nama}</td>
             <td>${p.pangkat}</td>
             <td>${p.jabatan}</td>
-            <td><button class="btn btn-sm btn-primary" onclick="pickPegawai(${i})">+ Pilih</button></td>
+            <td><button type="button" class="btn btn-sm btn-primary" onclick="pickPegawai(${i})">+ Pilih</button></td>
           </tr>
         `).join('')}
       </tbody>
