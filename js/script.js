@@ -132,17 +132,17 @@ function applyKopPreset() {
     l1.value = 'KEMENTERIAN PERTAHANAN RI';
     l2.value = 'SEKRETARIAT JENDERAL';
     l3.value = 'BIRO INFORMASI PERTAHANAN';
-    align.value = 'left';
+    align.value = 'tepi-kiri';
   } else if (preset === 'sekjen') {
     l1.value = 'KEMENTERIAN PERTAHANAN REPUBLIK INDONESIA';
     l2.value = 'SEKRETARIAT JENDERAL';
     l3.value = '';
-    align.value = 'center-kemhan';
+    align.value = 'tepi-kiri';
   } else if (preset === 'menteri') {
     l1.value = 'MENTERI PERTAHANAN';
     l2.value = 'REPUBLIK INDONESIA';
     l3.value = '';
-    align.value = 'center-garuda';
+    align.value = 'tengah-logo-atas';
   }
   render();
 }
