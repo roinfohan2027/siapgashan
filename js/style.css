@@ -114,13 +114,13 @@ hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
 .paper.f4 { width: 215mm; min-height: 330mm; }
 .paper.a4 { width: 210mm; min-height: 297mm; }
 
-/* KOP & LOGO */
+/* KOP & LOGO (TANPA GARIS BAWAH) */
 .kop-left-wrap {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  border-bottom: 1.5px solid #000;
-  padding-bottom: 4px;
+  border-bottom: none;
+  padding-bottom: 0;
   margin-bottom: 14px;
 }
 .kop-left {
@@ -132,8 +132,8 @@ hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
 }
 .kop-center {
   text-align: center;
-  border-bottom: 2px solid #000;
-  padding-bottom: 6px;
+  border-bottom: none;
+  padding-bottom: 0;
   margin-bottom: 14px;
   font-weight: bold;
   font-size: 11.5pt;
@@ -148,9 +148,14 @@ hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
 }
 .garuda-emblem { font-size: 28px; display: block; margin-bottom: 2px; }
 
-/* JUDUL, NOMOR & SPASI TULIS TANGAN */
+/* JUDUL (TANPA GARIS BAWAH), NOMOR & SPASI TULIS TANGAN */
 .judul-box { text-align: center; margin: 10px 0 16px; }
-.judul-text { font-weight: bold; text-decoration: underline; font-size: 11.5pt; text-transform: uppercase; }
+.judul-text {
+  font-weight: bold;
+  text-decoration: none;
+  font-size: 11.5pt;
+  text-transform: uppercase;
+}
 .nomor-text {
   font-weight: bold;
   margin-top: 2px;
