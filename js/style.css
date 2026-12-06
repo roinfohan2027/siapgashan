@@ -208,12 +208,12 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .paper.f4 { width: 215mm; min-height: 330mm; }
 .paper.a4 { width: 210mm; min-height: 297mm; }
 
-.page-number-footer {
-  margin-top: auto;
-  padding-top: 10px;
-  text-align: right;
-  font-size: 9.5pt;
-  color: #333;
+.page-number-top {
+  text-align: center;
+  font-size: 10pt;
+  color: #000;
+  margin-bottom: 6px;
+  line-height: 1.2;
 }
 
 /* KOP & LOGO (TANPA GARIS BAWAH, JARAK RAPAT) */
@@ -308,11 +308,6 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 }
 .lampiran-satu-baris {
   white-space: nowrap;
-  margin-bottom: 2px;
-}
-.lampiran-page-sub {
-  font-size: 9.5pt;
-  font-weight: bold;
   margin-bottom: 2px;
 }
 .lampiran-meta-table {
