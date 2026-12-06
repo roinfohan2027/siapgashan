@@ -487,7 +487,7 @@ function showApp(sessionObj) {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('appShell').classList.remove('hidden');
   document.getElementById('activeOperatorLabel').textContent =
-    sessionObj.user + ' (' + (sessionObj.role || 'Operator') + ') • Sistem Informasi Administrasi Penugasan & Gerak Cepat Pertahanan';
+    sessionObj.user + ' (' + (sessionObj.role || 'Operator') + ') • Sistem Informasi Administrasi Penugasan Pertahanan';
 
   const adminBtn = document.getElementById('btnManageUsers');
   if (adminBtn) {
