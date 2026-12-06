@@ -414,7 +414,9 @@ function render() {
   document.getElementById('lampPejabat').textContent = document.getElementById('lampiranPejabat').value;
   document.getElementById('lampNomor').textContent = preserveExactSpaces(nomorLampiranRaw);
   document.getElementById('lampTanggal').textContent = tanggalSpaced;
-  document.getElementById('prevJudulLampiran').textContent = document.getElementById('judulLampiran').value;
+  document.getElementById('prevJudulLampiran').innerHTML = formatMultiline(
+    document.getElementById('judulLampiran').value
+  );
 
   const lampModel = document.getElementById('lampiranModel').value;
   const tabelLamp = document.getElementById('prevTabelLampiran');
