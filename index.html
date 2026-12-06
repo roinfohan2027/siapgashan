@@ -136,3 +136,118 @@
           <label>Nama Pejabat</label>
           <input type="text" id="namaTtd" value="Rico Ricardo Sirait, B.S., M.MDS." oninput="render()" />
           <label>Pangkat / Korps / Golongan / NIP</label>
+          <input type="text" id="pangkatTtd" value="Brigadir Jenderal TNI" oninput="render()" />
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL KANAN: PREVIEW KERTAS F4 / A4 -->
+    <section class="preview-panel">
+      <!-- HALAMAN 1 -->
+      <div id="page1" class="paper f4">
+        <div id="previewKop" class="kop-box"></div>
+
+        <div class="judul-box">
+          <div id="prevJudul" class="judul-text">SURAT PERINTAH</div>
+          <div id="prevNomor" class="nomor-text">NOMOR: SPRIN/7/I/2026</div>
+        </div>
+
+        <table class="struktur-table">
+          <tr>
+            <td class="col-label">Pertimbangan</td>
+            <td class="col-colon">:</td>
+            <td id="prevPertimbangan" class="col-content justify"></td>
+          </tr>
+          <tr>
+            <td class="col-label">Dasar</td>
+            <td class="col-colon">:</td>
+            <td id="prevDasar" class="col-content"></td>
+          </tr>
+        </table>
+
+        <div class="diperintahkan-title">DIPERINTAHKAN</div>
+
+        <table class="struktur-table">
+          <tr>
+            <td class="col-label">Kepada</td>
+            <td class="col-colon">:</td>
+            <td id="prevKepada" class="col-content"></td>
+          </tr>
+          <tr>
+            <td class="col-label">Untuk</td>
+            <td class="col-colon">:</td>
+            <td id="prevUntuk" class="col-content"></td>
+          </tr>
+          <tr>
+            <td class="col-label">Selesai.</td>
+            <td></td>
+            <td></td>
+          </tr>
+        </table>
+
+        <div id="prevTtd1" class="ttd-wrapper"></div>
+      </div>
+
+      <!-- HALAMAN 2: LAMPIRAN -->
+      <div id="page2" class="paper f4 page-break">
+        <div class="lampiran-header">
+          <div class="lampiran-meta">
+            <div>Lampiran Surat Perintah <span id="lampPejabat">Karo Infohan Setjen Kemhan</span></div>
+            <table class="lampiran-meta-table">
+              <tr><td>Nomor</td><td>:</td><td id="lampNomor">Sprin/7/I/2026</td></tr>
+              <tr><td>Tanggal</td><td>:</td><td id="lampTanggal">15 Januari 2026</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div id="prevJudulLampiran" class="lampiran-title"></div>
+        <table id="prevTabelLampiran" class="lampiran-table"></table>
+        <div id="prevTtd2" class="ttd-wrapper"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL KONEKSI GOOGLE SHEETS -->
+  <div id="modalSheets" class="modal no-print">
+    <div class="modal-card">
+      <h3>Koneksi Google Sheets (SIAP GAS HAN)</h3>
+      <p>Tempel URL <em>Web App</em> Google Apps Script untuk menyimpan riwayat SPT dan data master pegawai:</p>
+      <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/..../exec" />
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalSheets')">Tutup</button>
+        <button class="btn btn-primary" onclick="saveGasUrl()">Simpan URL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RIWAYAT SPT -->
+  <div id="modalHistory" class="modal no-print">
+    <div class="modal-card modal-lg">
+      <h3>Riwayat Surat Perintah (Google Sheets)</h3>
+      <div id="historyContainer">Memuat data...</div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalHistory')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MASTER PEGAWAI -->
+  <div id="modalPegawai" class="modal no-print">
+    <div class="modal-card modal-lg">
+      <h3>Database Master Pegawai</h3>
+      <div class="add-pegawai-bar">
+        <input type="text" id="newPegNama" placeholder="Nama Lengkap &amp; Gelar" />
+        <input type="text" id="newPegPangkat" placeholder="Pangkat/Gol &amp; NRP/NIP" />
+        <input type="text" id="newPegJabatan" placeholder="Jabatan" />
+        <button class="btn btn-success" onclick="saveNewPegawai()">+ Simpan</button>
+      </div>
+      <div id="pegawaiContainer">Memuat daftar pegawai...</div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalPegawai')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
