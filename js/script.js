@@ -903,7 +903,7 @@ function render() {
 
     const paperRect = page2.getBoundingClientRect();
     const tbodyRows = Array.from(lampMainFlow.querySelectorAll('tbody tr'));
-    const maxAllowedBottom = paperRect.bottom - 72;
+    const maxAllowedBottom = paperRect.bottom - 105;
     const overflowStartIdx = tbodyRows.findIndex(tr => tr.getBoundingClientRect().bottom > maxAllowedBottom);
 
     if (overflowStartIdx > 0 && overflowStartIdx < allIndexed.length) {
