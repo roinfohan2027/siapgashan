@@ -9,6 +9,18 @@ const DEFAULT_JABATAN_MASTER = [
   { nama: "Anggota", kategori: "Jabatan dalam Tim" }
 ];
 
+const DEFAULT_USERS = [
+  {
+    id: "USR-ADMIN",
+    nama: "Administrator SIAP GAS HAN",
+    username: "admin",
+    email: "admin@siapgashan.local",
+    role: "Administrator",
+    password: "kemhan2026",
+    active: true
+  }
+];
+
 let state = {
   logoSrc: "",
   dasar: [
@@ -38,13 +50,15 @@ let state = {
 const GAS_STORAGE_KEY = 'siap_gas_han_url';
 const PEGAWAI_LOCAL_KEY = 'siap_gas_han_pegawai';
 const JABATAN_LOCAL_KEY = 'siap_gas_han_jabatan';
+const USERS_LOCAL_KEY = 'siap_gas_han_users';
+const RESET_CODES_KEY = 'siap_gas_han_reset_codes';
 const LOGO_STORAGE_KEY = 'siap_gas_han_logo';
-const AUTH_PASS_KEY = 'siap_gas_han_pass';
 const AUTH_SESSION_KEY = 'siap_gas_han_session';
 const LOCAL_JOBS_KEY = 'siap_gas_han_jobs';
 
 let currentEditingDocId = null;
 let insertPegawaiAtIndex = null;
+let activeSessionUser = null;
 
 function escapeAttr(str) {
   return String(str || '')
@@ -63,6 +77,24 @@ function getEffectiveGasUrl() {
   if (saved) return saved;
   const fromHtml = (document.body.getAttribute('data-default-gas-url') || '').trim();
   return fromHtml;
+}
+
+function getUsersList() {
+  const raw = localStorage.getItem(USERS_LOCAL_KEY);
+  if (!raw) {
+    localStorage.setItem(USERS_LOCAL_KEY, JSON.stringify(DEFAULT_USERS));
+    return [...DEFAULT_USERS];
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_USERS];
+  } catch (e) {
+    return [...DEFAULT_USERS];
+  }
+}
+
+function saveUsersList(list) {
+  localStorage.setItem(USERS_LOCAL_KEY, JSON.stringify(list));
 }
 
 function getJabatanMasterList() {
@@ -86,26 +118,43 @@ function syncJabatanDatalist() {
   dl.innerHTML = list.map(j => `<option value="${escapeAttr(j.nama)}"></option>`).join('');
 }
 
-function getStoredPassword() {
-  return localStorage.getItem(AUTH_PASS_KEY) || 'kemhan2026';
-}
-
 function handleLogin() {
-  const user = (document.getElementById('loginUserInput').value || '').trim() || 'Operator';
+  const identifier = (document.getElementById('loginUserInput').value || '').trim().toLowerCase();
   const pass = document.getElementById('loginPassInput').value || '';
   const errEl = document.getElementById('loginError');
 
-  if (pass !== getStoredPassword()) {
-    errEl.textContent = 'Sandi tidak sesuai. Coba lagi atau gunakan sandi bawaan.';
+  const users = getUsersList();
+  const matched = users.find(u =>
+    (u.username || '').toLowerCase() === identifier ||
+    (u.email || '').toLowerCase() === identifier ||
+    (u.nama || '').toLowerCase() === identifier
+  );
+
+  if (!matched || matched.active === false) {
+    errEl.textContent = 'Akun tidak ditemukan atau sedang nonaktif.';
+    return;
+  }
+
+  if (pass !== matched.password) {
+    errEl.textContent = 'Sandi tidak sesuai. Gunakan menu Lupa Sandi bila perlu.';
     return;
   }
 
   errEl.textContent = '';
-  localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ user, loggedIn: true }));
-  showApp(user);
+  const sessionObj = {
+    id: matched.id,
+    user: matched.nama || matched.username,
+    username: matched.username,
+    email: matched.email,
+    role: matched.role || 'Operator',
+    loggedIn: true
+  };
+  localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionObj));
+  showApp(sessionObj);
 }
 
 function logout() {
+  activeSessionUser = null;
   localStorage.removeItem(AUTH_SESSION_KEY);
   document.getElementById('appShell').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
@@ -123,16 +172,251 @@ function saveNewPassword() {
     alert('Sandi minimal 4 karakter.');
     return;
   }
-  localStorage.setItem(AUTH_PASS_KEY, nextPass);
-  alert('Sandi login berhasil diperbarui!');
+
+  const users = getUsersList();
+  const idx = users.findIndex(u =>
+    (activeSessionUser && u.id === activeSessionUser.id) ||
+    (activeSessionUser && u.username === activeSessionUser.username)
+  );
+  if (idx >= 0) {
+    users[idx].password = nextPass;
+    saveUsersList(users);
+  }
+
+  alert('Sandi akun aktif berhasil diperbarui!');
   closeModal('modalPassword');
 }
 
-function showApp(user) {
+function openResetEmailModal() {
+  const loginIdent = (document.getElementById('loginUserInput').value || '').trim();
+  document.getElementById('resetEmailInput').value = loginIdent.includes('@') ? loginIdent : '';
+  document.getElementById('resetCodeInput').value = '';
+  document.getElementById('resetNewPassInput').value = '';
+  document.getElementById('resetStep2Box').classList.add('hidden');
+  document.getElementById('resetEmailStatus').textContent = '';
+  openModal('modalResetEmail');
+}
+
+async function sendResetCodeEmail() {
+  const email = (document.getElementById('resetEmailInput').value || '').trim().toLowerCase();
+  const statusEl = document.getElementById('resetEmailStatus');
+  if (!email || !email.includes('@')) {
+    statusEl.textContent = 'Masukkan alamat email yang valid.';
+    return;
+  }
+
+  const users = getUsersList();
+  const targetUser = users.find(u => (u.email || '').toLowerCase() === email);
+  if (!targetUser) {
+    statusEl.textContent = 'Email tidak terdaftar pada daftar akun.';
+    return;
+  }
+
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const codesMap = JSON.parse(localStorage.getItem(RESET_CODES_KEY) || '{}');
+  codesMap[email] = { code, expiresAt: Date.now() + 15 * 60 * 1000 };
+  localStorage.setItem(RESET_CODES_KEY, JSON.stringify(codesMap));
+
+  document.getElementById('resetStep2Box').classList.remove('hidden');
+
+  const gasUrl = getEffectiveGasUrl();
+  if (gasUrl) {
+    statusEl.textContent = 'Mengirim permintaan reset sandi ke ' + email + '...';
+    try {
+      const res = await fetch(gasUrl, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'requestPasswordReset',
+          email: email,
+          username: targetUser.username,
+          code: code
+        })
+      });
+      const json = await res.json();
+      if (json.status === 'success') {
+        statusEl.textContent = 'Kode reset telah diproses dan dikirim ke email ' + email + '. Masukkan kode dan sandi baru di bawah.';
+        return;
+      }
+    } catch (err) {}
+  }
+
+  statusEl.textContent =
+    'Kode reset lokal dibuat untuk ' + email + ': ' + code +
+    ' (hubungkan /exec dengan aksi requestPasswordReset untuk pengiriman email otomatis dari server).';
+}
+
+function confirmResetPasswordWithCode() {
+  const email = (document.getElementById('resetEmailInput').value || '').trim().toLowerCase();
+  const codeInput = (document.getElementById('resetCodeInput').value || '').trim();
+  const newPass = (document.getElementById('resetNewPassInput').value || '').trim();
+  const statusEl = document.getElementById('resetEmailStatus');
+
+  if (newPass.length < 4) {
+    statusEl.textContent = 'Sandi baru minimal 4 karakter.';
+    return;
+  }
+
+  const codesMap = JSON.parse(localStorage.getItem(RESET_CODES_KEY) || '{}');
+  const savedReset = codesMap[email];
+  if (!savedReset || savedReset.code !== codeInput || Date.now() > savedReset.expiresAt) {
+    statusEl.textContent = 'Kode reset tidak valid atau sudah kedaluwarsa.';
+    return;
+  }
+
+  const users = getUsersList();
+  const idx = users.findIndex(u => (u.email || '').toLowerCase() === email);
+  if (idx < 0) {
+    statusEl.textContent = 'Akun email tidak ditemukan.';
+    return;
+  }
+
+  users[idx].password = newPass;
+  saveUsersList(users);
+  delete codesMap[email];
+  localStorage.setItem(RESET_CODES_KEY, JSON.stringify(codesMap));
+
+  alert('Sandi berhasil direset! Silakan login dengan sandi baru.');
+  closeModal('modalResetEmail');
+}
+
+function openUserManagementModal() {
+  if (!activeSessionUser || activeSessionUser.role !== 'Administrator') {
+    alert('Menu ini khusus untuk peran Administrator.');
+    return;
+  }
+  openModal('modalUsers');
+  renderUsersTable();
+}
+
+function renderUsersTable() {
+  const container = document.getElementById('usersTableContainer');
+  const users = getUsersList();
+
+  container.innerHTML = `
+    <table class="lampiran-table">
+      <thead>
+        <tr>
+          <th style="width:6%;">NO</th>
+          <th>NAMA</th>
+          <th>USERNAME</th>
+          <th>EMAIL</th>
+          <th style="width:14%;">PERAN</th>
+          <th style="width:12%;">STATUS</th>
+          <th style="width:22%;">AKSI</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${users.map((u, idx) => `
+          <tr>
+            <td class="text-center">${idx + 1}.</td>
+            <td>${u.nama || '-'}</td>
+            <td><strong>${u.username || '-'}</strong></td>
+            <td>${u.email || '-'}</td>
+            <td class="text-center">${u.role || 'Operator'}</td>
+            <td class="text-center">${u.active === false ? 'Nonaktif' : 'Aktif'}</td>
+            <td class="text-center">
+              <button type="button" class="btn btn-sm btn-secondary" onclick="toggleUserActive(${idx})">${u.active === false ? 'Aktifkan' : 'Nonaktif'}</button>
+              ${u.username !== 'admin'
+                ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteUserAccount(${idx})">Hapus</button>`
+                : ''}
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+async function createUserAccount() {
+  const nama = (document.getElementById('newUserNama').value || '').trim();
+  const username = (document.getElementById('newUserUsername').value || '').trim();
+  const email = (document.getElementById('newUserEmail').value || '').trim().toLowerCase();
+  const role = document.getElementById('newUserRole').value || 'Operator';
+  const password = (document.getElementById('newUserPass').value || '').trim();
+
+  if (!nama || !username || !email || password.length < 4) {
+    alert('Lengkapi Nama, Username, Email, dan Sandi minimal 4 karakter.');
+    return;
+  }
+
+  const users = getUsersList();
+  if (users.some(u => u.username.toLowerCase() === username.toLowerCase() || (u.email || '').toLowerCase() === email)) {
+    alert('Username atau Email sudah terdaftar.');
+    return;
+  }
+
+  const newAccount = {
+    id: 'USR-' + Date.now(),
+    nama,
+    username,
+    email,
+    role,
+    password,
+    active: true
+  };
+
+  users.push(newAccount);
+  saveUsersList(users);
+
+  const gasUrl = getEffectiveGasUrl();
+  if (gasUrl) {
+    try {
+      await fetch(gasUrl, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'saveUser',
+          id: newAccount.id,
+          nama: newAccount.nama,
+          username: newAccount.username,
+          email: newAccount.email,
+          role: newAccount.role,
+          password: newAccount.password,
+          active: true
+        })
+      });
+    } catch (e) {}
+  }
+
+  document.getElementById('newUserNama').value = '';
+  document.getElementById('newUserUsername').value = '';
+  document.getElementById('newUserEmail').value = '';
+  document.getElementById('newUserPass').value = '';
+  renderUsersTable();
+}
+
+function toggleUserActive(idx) {
+  const users = getUsersList();
+  if (!users[idx]) return;
+  users[idx].active = users[idx].active === false ? true : false;
+  saveUsersList(users);
+  renderUsersTable();
+}
+
+function deleteUserAccount(idx) {
+  const users = getUsersList();
+  if (!users[idx] || users[idx].username === 'admin') return;
+  if (!confirm('Hapus akun login ini?')) return;
+  users.splice(idx, 1);
+  saveUsersList(users);
+  renderUsersTable();
+}
+
+function showApp(sessionObj) {
+  activeSessionUser = sessionObj;
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('appShell').classList.remove('hidden');
   document.getElementById('activeOperatorLabel').textContent =
-    'Operator: ' + user + ' • Sistem Informasi Administrasi Penugasan & Gerak Cepat Pertahanan';
+    sessionObj.user + ' (' + (sessionObj.role || 'Operator') + ') • Sistem Informasi Administrasi Penugasan & Gerak Cepat Pertahanan';
+
+  const adminBtn = document.getElementById('btnManageUsers');
+  if (adminBtn) {
+    if ((sessionObj.role || '') === 'Administrator') {
+      adminBtn.classList.remove('hidden');
+    } else {
+      adminBtn.classList.add('hidden');
+    }
+  }
+
   syncJabatanDatalist();
   updateEditingBanner();
   updatePaperSize();
@@ -159,6 +443,7 @@ function detachEditingDoc() {
 }
 
 window.onload = () => {
+  getUsersList();
   const effectiveUrl = getEffectiveGasUrl();
   document.getElementById('gasUrlInput').value = effectiveUrl;
 
@@ -172,8 +457,8 @@ window.onload = () => {
 
   const session = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null');
   if (session && session.loggedIn) {
-    document.getElementById('loginUserInput').value = session.user || 'Admin Infohan';
-    showApp(session.user || 'Admin Infohan');
+    document.getElementById('loginUserInput').value = session.username || session.user || 'admin';
+    showApp(session);
   } else {
     document.getElementById('loginScreen').classList.remove('hidden');
     document.getElementById('appShell').classList.add('hidden');
@@ -492,14 +777,14 @@ function render() {
     lampContContainer.style.display = 'none';
     lampContContainer.innerHTML = '';
 
-prevKepada.innerHTML = `
+    prevKepada.innerHTML = `
       <table class="kurung-table">
         <tr><td class="kurung-label">Nama</td><td class="kurung-mark">:)</td><td></td></tr>
         <tr><td class="kurung-label">Pangkat/Korp/Gol/NRP/NIP</td><td class="kurung-mark">:)</td><td><strong>sesuai daftar terlampir</strong></td></tr>
         <tr><td class="kurung-label">Jabatan</td><td class="kurung-mark">:)</td><td></td></tr>
       </table>
     `;
-    
+
     document.getElementById('prevTtd1').innerHTML = showTtd ? `
       <div class="ttd-box">
         <div>Dikeluarkan di ${tempat}</div>
