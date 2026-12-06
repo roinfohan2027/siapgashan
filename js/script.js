@@ -786,6 +786,36 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
   `;
 }
 
+function splitRowsByMeasuredHeight(rowsWithIndex, lampModel, maxHeightPx) {
+  const chunks = [];
+  let current = [];
+
+  for (let i = 0; i < rowsWithIndex.length; i++) {
+    const candidate = [...current, rowsWithIndex[i]];
+    const probe = document.createElement('div');
+    probe.style.position = 'absolute';
+    probe.style.left = '-99999px';
+    probe.style.top = '0';
+    probe.style.width = '177mm';
+    probe.innerHTML = buildLampiranTableHtml(candidate, lampModel);
+    document.body.appendChild(probe);
+    const h = probe.getBoundingClientRect().height;
+    document.body.removeChild(probe);
+
+    if (h > maxHeightPx && current.length > 0) {
+      chunks.push(current);
+      current = [rowsWithIndex[i]];
+    } else {
+      current = candidate;
+    }
+  }
+
+  if (current.length > 0) {
+    chunks.push(current);
+  }
+  return chunks;
+}
+
 function render() {
   const paperSize = document.getElementById('paperSize').value.toLowerCase();
   const preset = document.getElementById('kopPreset').value;
@@ -898,36 +928,23 @@ function render() {
     const lampModel = document.getElementById('lampiranModel').value;
     const allIndexed = state.personel.map((p, idx) => ({ p, num: idx + 1 }));
 
-    lampMainFlow.innerHTML = buildLampiranTableHtml(allIndexed, lampModel);
-    document.getElementById('prevTtd2').innerHTML = ttdBlockHtml;
+    const pageMmH = paperSize === 'a4' ? 267 : 300;
+    const maxFirstTableH = Math.round((pageMmH - 95) * 3.7795);
+    const maxContTableH = Math.round((pageMmH - 58) * 3.7795);
 
-    const paperRect = page2.getBoundingClientRect();
-    const tbodyRows = Array.from(lampMainFlow.querySelectorAll('tbody tr'));
-    const maxAllowedBottom = paperRect.bottom - 135;
-    let overflowStartIdx = tbodyRows.findIndex(tr => tr.getBoundingClientRect().bottom > maxAllowedBottom);
+    const initialSplit = splitRowsByMeasuredHeight(allIndexed, lampModel, maxFirstTableH);
 
-    if (overflowStartIdx > 1 && overflowStartIdx < allIndexed.length) {
-      const firstPageRows = allIndexed.slice(0, overflowStartIdx);
-      const remainingRows = allIndexed.slice(overflowStartIdx);
+    if (initialSplit.length <= 1) {
+      lampMainFlow.innerHTML = buildLampiranTableHtml(allIndexed, lampModel);
+      document.getElementById('prevTtd2').innerHTML = ttdBlockHtml;
+    } else {
+      const firstPageRows = initialSplit[0];
+      const remainingRows = allIndexed.slice(firstPageRows.length);
 
       lampMainFlow.innerHTML = buildLampiranTableHtml(firstPageRows, lampModel);
       document.getElementById('prevTtd2').innerHTML = '';
 
-      const contChunks = [];
-      const measuredHeights = tbodyRows
-        .slice(overflowStartIdx)
-        .map(r => r.getBoundingClientRect().height)
-        .filter(h => h > 0);
-      const avgRowH = measuredHeights.length > 0
-        ? Math.max(40, measuredHeights.reduce((sum, h) => sum + h, 0) / measuredHeights.length)
-        : 44;
-      const pageMmH = paperSize === 'a4' ? 255 : 288;
-      const usableH = pageMmH * 3.7795 - 120;
-      const rowsPerContPage = Math.max(4, Math.floor(usableH / avgRowH));
-
-      for (let i = 0; i < remainingRows.length; i += rowsPerContPage) {
-        contChunks.push(remainingRows.slice(i, i + rowsPerContPage));
-      }
+      const contChunks = splitRowsByMeasuredHeight(remainingRows, lampModel, maxContTableH);
 
       if (prevNextNote1 && contChunks[0] && contChunks[0][0]) {
         const note1 = formatNextPersonPreview(contChunks[0][0]);
@@ -948,7 +965,6 @@ function render() {
         return `
           <div class="paper ${paperSize}">
             <div class="page-number-top">${lampPageNum}</div>
-            <br><br>
             ${buildLampiranTableHtml(chunk, lampModel)}
             <div class="ttd-wrapper">${isLast ? ttdBlockHtml : ''}</div>
             ${nextNoteHtml}
