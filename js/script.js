@@ -194,7 +194,8 @@ function formatMultiline(str) {
 }
 
 function render() {
-// 1. Kop & Logo
+
+   // 1. Kop & Logo (logo selalu di kiri teks, posisi blok bisa Tepi atau Tengah)
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
   const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 56;
@@ -210,29 +211,16 @@ function render() {
     const l3 = document.getElementById('kopLine3').value;
     const align = document.getElementById('kopAlign').value;
     const lines = [l1, l2, l3].filter(Boolean).join('<br>');
+    const rowClass = align === 'tengah' ? 'kop-row-tengah' : 'kop-row-tepi';
 
-    if (align === 'tengah-logo-atas') {
-      const emblem = logoHtml || '<span class="garuda-emblem">🦅</span>';
-      kopBox.innerHTML = `<div class="kop-center">${emblem}${lines}</div>`;
-    } else if (align === 'tengah-logo-kiri') {
-      kopBox.innerHTML = `
-        <div class="kop-row-tengah">
-          <div class="kop-left-wrap">
-            ${logoHtml}
-            <div class="kop-left">${lines}</div>
-          </div>
+    kopBox.innerHTML = `
+      <div class="${rowClass}">
+        <div class="kop-left-wrap">
+          ${logoHtml}
+          <div class="kop-left">${lines}</div>
         </div>
-      `;
-    } else {
-      kopBox.innerHTML = `
-        <div class="kop-row-tepi">
-          <div class="kop-left-wrap">
-            ${logoHtml}
-            <div class="kop-left">${lines}</div>
-          </div>
-        </div>
-      `;
-    }
+      </div>
+    `;
   }
 
   // 2. Judul & Nomor (pertahankan setiap spasi yang diketik)
