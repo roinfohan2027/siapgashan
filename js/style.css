@@ -236,6 +236,7 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
   font-size: 10.5pt;
   color: #000;
   line-height: 1.35;
+  margin-bottom: 18px;
 }
 
 /* KETERANGAN LANJUTAN DI KANAN BAWAH HALAMAN SEBELUM PINDAH LAMPIRAN */
@@ -327,11 +328,11 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .ttd-wrapper {
   display: flex;
   justify-content: flex-end;
-  margin-top: 22px;
+  margin-top: 18px;
   break-inside: avoid;
 }
 .ttd-box { min-width: 270px; text-align: center; }
-.ttd-space { height: 62px; }
+.ttd-space { height: 56px; }
 .ttd-nama { font-weight: bold; }
 
 /* LAMPIRAN: L PADA LAMPIRAN, N PADA NOMOR, DAN T PADA TANGGAL SEJAJAR KIRI */
