@@ -521,23 +521,26 @@ function render() {
     const lampModel = document.getElementById('lampiranModel').value;
 
     lampContainer.innerHTML = chunks.map((chunk, cIdx) => {
-      const docPageNumber = cIdx + 2;
+      const isFirstLampPage = cIdx === 0;
       const isLastLampPage = cIdx === chunks.length - 1;
+      const topPageNum = isFirstLampPage ? '' : `<div class="page-number-top">${cIdx + 2}</div>`;
+      const firstPageHeaderHtml = isFirstLampPage ? `
+        <div class="lampiran-header">
+          <div class="lampiran-meta">
+            <div class="lampiran-satu-baris">Lampiran Surat Perintah <span>${pejabatLamp}</span></div>
+            <table class="lampiran-meta-table">
+              <tr><td>Nomor</td><td>:</td><td class="keep-spaces">${nomorLampiranSpaced}</td></tr>
+              <tr><td>Tanggal</td><td>:</td><td class="keep-spaces">${tanggalSpaced}</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="lampiran-title">${judulLampHtml}</div>
+      ` : '';
 
       return `
         <div class="paper ${paperSize} page-break">
-          <div class="page-number-top">${docPageNumber}</div>
-          <div class="lampiran-header">
-            <div class="lampiran-meta">
-              <div class="lampiran-satu-baris">Lampiran Surat Perintah <span>${pejabatLamp}</span></div>
-              <table class="lampiran-meta-table">
-                <tr><td>Nomor</td><td>:</td><td class="keep-spaces">${nomorLampiranSpaced}</td></tr>
-                <tr><td>Tanggal</td><td>:</td><td class="keep-spaces">${tanggalSpaced}</td></tr>
-              </table>
-            </div>
-          </div>
-
-          <div class="lampiran-title">${judulLampHtml}</div>
+          ${topPageNum}
+          ${firstPageHeaderHtml}
           ${buildLampiranTableHtml(chunk, lampModel)}
           <div class="ttd-wrapper">${isLastLampPage ? ttdBlockHtml : ''}</div>
         </div>
