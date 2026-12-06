@@ -316,6 +316,7 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
   font-weight: bold;
   margin: 12px 0 14px;
   text-transform: uppercase;
+  line-height: 1.35;
 }
 .lampiran-table {
   width: 100%;
