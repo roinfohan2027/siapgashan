@@ -1,25 +1,25 @@
 let state = {
   logoSrc: "",
   dasar: [
-    "Keputusan Sekretaris Jenderal Kemhan Nomor: KEP/2042.a/XII/2025 tanggal 25 Februari 2025 tentang Perubahan I Program Kerja dan Anggaran Biro Humas dan Infohan Setjen Kemhan RI Tahun 2026.",
+    "Keputusan Sekretaris Jenderal Kemhan Nomor: KEP/2042.a/XII/2025 tanggal 25 Februari 2026 tentang Perubahan I Program Kerja dan Anggaran Biro Humas dan Infohan Setjen Kemhan Tahun 2026.",
     "Surat Karo Infohan Setjen Kemhan Nomor: B/341/HMS.03.01/ROINFOHAN tanggal 24 Desember 2025 tentang Laporan Hasil Audiensi Menhan RI dengan PWI."
   ],
   personel: [
     {
-      nama: "Rico Ricardo Sirait, B.S., M.MDS.",
-      pangkat: "Brigadir Jenderal TNI",
-      jabatan: "Kepala Biro Infohan Setjen Kemhan",
-      jabatanTim: "Penanggung Jawab"
+      nama: "Arif Nursaid, S.Sos., M.Sc.",
+      pangkat: "Kolonel Inf\n11990013460573",
+      jabatan: "Pustakawan Ahli Madya Roinfohan Setjen Kemhan",
+      jabatanTim: "Ketua Pelaksana"
     },
     {
-      nama: "Dikson Trisedyo, S.H., M.M.",
-      pangkat: "Kolonel Inf\n11980040690974",
-      jabatan: "Kepala Bagian Pemberitaan Biro Infohan Setjen Kemhan",
-      jabatanTim: "Komandan Latihan"
+      nama: "Dwi Sapto Prabowo, S.I.P.",
+      pangkat: "Letkol Inf\n11020010520975",
+      jabatan: "Plh Kasubbag TU Biro Infohan Setjen Kemhan",
+      jabatanTim: "Koordinator Logistik dan Perlengkapan"
     }
   ],
   untuk: [
-    "Seterimanya Surat Perintah ini disamping tugas dan jabatannya sehari-hari ditunjuk sebagai Tim Pelaksana Kegiatan Pembekalan Awak Media Tahun 2026.",
+    "Seterimanya Surat Perintah ini disamping tugas dan jabatannya sehari-hari ditunjuk sebagai Tim Pelaksana Kegiatan Biro Informasi Pertahanan Setjen Kemhan Tahun 2026.",
     "Melaksanakan perintah ini dengan saksama dan penuh rasa tanggung jawab."
   ]
 };
@@ -422,11 +422,11 @@ function render() {
     tabelLamp.innerHTML = `
       <thead>
         <tr>
-          <th style="width:36px;">NO</th>
-          <th>NAMA</th>
-          <th>PANGKAT/GOL<br>NRP/NIP</th>
-          <th>JABATAN</th>
-          <th>JABATAN<br>DALAM TIM</th>
+          <th style="width:6%;">NO</th>
+          <th style="width:24%;">NAMA</th>
+          <th style="width:18%;">PANGKAT/GOL<br>NRP/NIP</th>
+          <th style="width:32%;">JABATAN</th>
+          <th style="width:20%;">JABATAN<br>DALAM TIM</th>
         </tr>
         <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
       </thead>
@@ -446,10 +446,10 @@ function render() {
     tabelLamp.innerHTML = `
       <thead>
         <tr>
-          <th style="width:36px;">NO</th>
-          <th>NAMA</th>
-          <th>PANGKAT/GOL<br>NRP/NIP</th>
-          <th>JABATAN</th>
+          <th style="width:6%;">NO</th>
+          <th style="width:28%;">NAMA</th>
+          <th style="width:22%;">PANGKAT/GOL<br>NRP/NIP</th>
+          <th style="width:44%;">JABATAN</th>
         </tr>
         <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td></tr>
       </thead>
