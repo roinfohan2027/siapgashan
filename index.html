@@ -42,6 +42,7 @@
           <option value="F4" selected>Kertas F4 / Folio (215 × 330 mm)</option>
           <option value="A4">Kertas A4 (210 × 297 mm)</option>
         </select>
+        <button type="button" class="btn btn-secondary" onclick="openJabatanModal()">💼 Master Jabatan</button>
         <button type="button" class="btn btn-secondary" onclick="openModal('modalSheets')">⚙️ Koneksi Sheets</button>
         <button type="button" class="btn btn-secondary" onclick="loadHistory()">📂 Riwayat &amp; Edit</button>
         <button type="button" class="btn btn-success" onclick="saveToSheets()">💾 Simpan Pekerjaan</button>
@@ -130,7 +131,7 @@
         <div id="tab3" class="tab-content">
           <label>Model Penampilan Personel</label>
           <select id="personelMode" onchange="render()">
-            <option value="lampiran" selected>Sesuai Daftar Terlampir (Otomatis Halaman 2)</option>
+            <option value="lampiran" selected>Sesuai Daftar Terlampir (Otomatis Halaman 2 dst.)</option>
             <option value="langsung">Langsung di Badan Surat (Manual / 1-2 Orang)</option>
           </select>
 
@@ -141,12 +142,17 @@
               <option value="umum">Model Peserta / Umum (4 Kolom Tanpa Jabatan Tim)</option>
             </select>
 
+            <label>Baris Maksimal per Halaman Lampiran</label>
+            <input type="number" id="rowsPerLampiranPage" value="12" min="5" max="30" oninput="render()" />
+
             <label>Keterangan Pejabat pada Header Lampiran</label>
             <input type="text" id="lampiranPejabat" value="Karo Infohan Setjen Kemhan" oninput="render()" />
 
-            <label>Judul Lampiran (Halaman 2)</label>
+            <label>Judul Lampiran (Halaman Lampiran)</label>
             <textarea id="judulLampiran" rows="2" oninput="render()">DAFTAR TIM KEGIATAN BIRO INFORMASI PERTAHANAN SETJEN KEMHAN TAHUN 2026</textarea>
           </div>
+
+          <datalist id="masterJabatanList"></datalist>
 
           <div class="row-between" style="margin-top:12px;">
             <label>Daftar Personel</label>
@@ -189,7 +195,7 @@
       </section>
 
       <!-- PANEL KANAN: PREVIEW KERTAS F4 / A4 -->
-      <section class="preview-panel">
+      <section id="previewPanel" class="preview-panel">
         <!-- HALAMAN 1 -->
         <div id="page1" class="paper f4">
           <div id="previewKop" class="kop-box"></div>
@@ -233,26 +239,33 @@
           </table>
 
           <div id="prevTtd1" class="ttd-wrapper"></div>
+          <div id="pageNum1" class="page-number-footer">Halaman 1</div>
         </div>
 
-        <!-- HALAMAN 2: LAMPIRAN -->
-        <div id="page2" class="paper f4 page-break">
-          <div class="lampiran-header">
-            <div class="lampiran-meta">
-              <div class="lampiran-satu-baris">Lampiran Surat Perintah <span id="lampPejabat">Karo Infohan Setjen Kemhan</span></div>
-              <table class="lampiran-meta-table">
-                <tr><td>Nomor</td><td>:</td><td id="lampNomor" class="keep-spaces"></td></tr>
-                <tr><td>Tanggal</td><td>:</td><td id="lampTanggal" class="keep-spaces"></td></tr>
-              </table>
-            </div>
-          </div>
-
-          <div id="prevJudulLampiran" class="lampiran-title"></div>
-          <table id="prevTabelLampiran" class="lampiran-table"></table>
-          <div id="prevTtd2" class="ttd-wrapper"></div>
-        </div>
+        <!-- HALAMAN LAMPIRAN DINAMIS (HALAMAN 2 DAN SETERUSNYA) -->
+        <div id="lampiranPagesContainer"></div>
       </section>
     </main>
+  </div>
+
+  <!-- MODAL MASTER JABATAN -->
+  <div id="modalJabatan" class="modal no-print">
+    <div class="modal-card modal-lg">
+      <h3>Master Jabatan (Organik &amp; Tim)</h3>
+      <div class="add-jabatan-bar">
+        <input type="text" id="newJabNama" placeholder="Nama Jabatan" />
+        <select id="newJabKategori">
+          <option value="Organik & Tim" selected>Organik &amp; Tim</option>
+          <option value="Jabatan Organik">Jabatan Organik</option>
+          <option value="Jabatan dalam Tim">Jabatan dalam Tim</option>
+        </select>
+        <button type="button" class="btn btn-success" onclick="saveNewJabatan()">+ Tambah</button>
+      </div>
+      <div id="jabatanContainer">Memuat daftar jabatan...</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalJabatan')">Tutup</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL KONEKSI GOOGLE SHEETS -->
@@ -282,7 +295,7 @@
   <!-- MODAL MASTER PEGAWAI -->
   <div id="modalPegawai" class="modal no-print">
     <div class="modal-card modal-lg">
-      <h3>Database Master Pegawai</h3>
+      <h3 id="pegawaiModalTitle">Database Master Pegawai</h3>
       <div class="add-pegawai-bar">
         <input type="text" id="newPegNama" placeholder="Nama Lengkap &amp; Gelar" />
         <input type="text" id="newPegPangkat" placeholder="Pangkat/Gol &amp; NRP/NIP" />
@@ -291,7 +304,7 @@
       </div>
       <div id="pegawaiContainer">Memuat daftar pegawai...</div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('modalPegawai')">Tutup</button>
+        <button type="button" class="btn btn-secondary" onclick="closePegawaiModal()">Tutup</button>
       </div>
     </div>
   </div>
