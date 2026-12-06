@@ -240,7 +240,7 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 
 /* KETERANGAN LANJUTAN DI KANAN BAWAH HALAMAN SEBELUM PINDAH LAMPIRAN */
 .lampiran-next-note {
-  margin-top: 12px;
+  margin-top: 8px;
   text-align: right;
   font-size: 9.5pt;
   line-height: 1.25;
