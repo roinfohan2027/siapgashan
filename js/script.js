@@ -365,10 +365,10 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
       <table class="lampiran-table">
         <thead>
           <tr>
-            <th style="width:7%;">NO</th>
+            <th style="width:6%;">NO</th>
             <th style="width:23%;">NAMA</th>
-            <th style="width:18%;">PANGKAT/GOL<br>NRP/NIP</th>
-            <th style="width:32%;">JABATAN</th>
+            <th style="width:21%;">PANGKAT/GOL<br>NRP/NIP</th>
+            <th style="width:30%;">JABATAN</th>
             <th style="width:20%;">JABATAN<br>DALAM TIM</th>
           </tr>
           <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
@@ -378,7 +378,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
             <tr>
               <td class="text-center">${num}.</td>
               <td>${p.nama}</td>
-              <td class="text-center">${formatMultiline(p.pangkat)}</td>
+              <td class="text-center col-pangkat">${formatMultiline(p.pangkat)}</td>
               <td class="text-justify">${p.jabatan}</td>
               <td class="text-center">${p.jabatanTim}</td>
             </tr>
@@ -392,10 +392,10 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
     <table class="lampiran-table">
       <thead>
         <tr>
-          <th style="width:7%;">NO</th>
+          <th style="width:6%;">NO</th>
           <th style="width:27%;">NAMA</th>
-          <th style="width:22%;">PANGKAT/GOL<br>NRP/NIP</th>
-          <th style="width:44%;">JABATAN</th>
+          <th style="width:24%;">PANGKAT/GOL<br>NRP/NIP</th>
+          <th style="width:43%;">JABATAN</th>
         </tr>
         <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td></tr>
       </thead>
@@ -404,7 +404,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
           <tr>
             <td class="text-center">${num}.</td>
             <td>${p.nama}</td>
-            <td class="text-center">${formatMultiline(p.pangkat)}</td>
+            <td class="text-center col-pangkat">${formatMultiline(p.pangkat)}</td>
             <td class="text-justify">${p.jabatan}</td>
           </tr>
         `).join('')}
@@ -413,7 +413,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
   `;
 }
 
-function render() {
+ function render() {
   const paperSize = document.getElementById('paperSize').value.toLowerCase();
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
