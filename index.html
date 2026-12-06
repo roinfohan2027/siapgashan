@@ -62,8 +62,11 @@
           <label>Atau Tempel Link URL Logo (Opsional)</label>
           <input type="text" id="logoUrlInput" placeholder="https://.../logo-kemhan.png" oninput="handleLogoUrl(this.value)" />
 
-          <label>Tinggi Logo (px)</label>
-          <input type="number" id="logoHeight" value="56" min="20" max="130" oninput="render()" />
+        <label>Tinggi Logo (px)</label>
+          <input type="number" id="logoHeight" value="75" min="20" max="150" oninput="syncKopFontWithLogo()" />
+
+          <label>Ukuran Tulisan Kop (pt)</label>
+          <input type="number" id="kopFontSize" value="13" min="8" max="24" step="0.5" oninput="render()" />
 
           <label>Baris 1 Kop</label>
           <input type="text" id="kopLine1" value="KEMENTERIAN PERTAHANAN RI" oninput="render()" />
@@ -71,8 +74,8 @@
           <input type="text" id="kopLine2" value="SEKRETARIAT JENDERAL" oninput="render()" />
           <label>Baris 3 Kop (Unit Kerja)</label>
           <input type="text" id="kopLine3" value="BIRO INFORMASI PERTAHANAN" oninput="render()" />
-        <label>Model Tampilan Kop</label>
-         <label>Posisi Blok Kop</label>
+
+          <label>Posisi Blok Kop</label>
           <select id="kopAlign" onchange="render()">
             <option value="tepi" selected>Tepi (Logo di Kiri, Blok di Tepi Kiri)</option>
             <option value="tengah">Tengah (Logo di Kiri, Blok di Tengah)</option>
