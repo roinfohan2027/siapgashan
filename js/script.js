@@ -463,7 +463,9 @@ function render() {
 
   const mode = document.getElementById('personelMode').value;
   const lampOptions = document.getElementById('lampiranOptions');
-  const lampContainer = document.getElementById('lampiranPagesContainer');
+  const page2 = document.getElementById('page2');
+  const lampMainFlow = document.getElementById('lampiranMainFlow');
+  const lampContContainer = document.getElementById('lampiranContinuationContainer');
   const prevKepada = document.getElementById('prevKepada');
 
   const showTtd = document.getElementById('showTtd').checked;
@@ -487,7 +489,8 @@ function render() {
 
   if (mode === 'lampiran') {
     lampOptions.style.display = 'block';
-    lampContainer.style.display = 'block';
+    page2.style.display = 'block';
+    lampContContainer.style.display = 'block';
     prevKepada.innerHTML = `
       <table class="kurung-table">
         <tr><td class="kurung-label">Nama</td><td class="kurung-mark">)</td><td></td></tr>
@@ -507,49 +510,68 @@ function render() {
       </div>
     ` : '';
 
-    const rowsPerPage = Math.max(5, Math.min(30, parseInt(document.getElementById('rowsPerLampiranPage').value, 10) || 12));
-    const indexedPersonel = state.personel.map((p, idx) => ({ p, num: idx + 1 }));
-    const chunks = [];
-    for (let i = 0; i < indexedPersonel.length; i += rowsPerPage) {
-      chunks.push(indexedPersonel.slice(i, i + rowsPerPage));
-    }
-    if (chunks.length === 0) chunks.push([]);
+    const nomorLampiranRaw = nomorRaw.replace(/^NOMOR:\s*/i, '');
+    document.getElementById('lampPejabat').textContent = document.getElementById('lampiranPejabat').value;
+    document.getElementById('lampNomor').textContent = preserveExactSpaces(nomorLampiranRaw);
+    document.getElementById('lampTanggal').textContent = tanggalSpaced;
+    document.getElementById('prevJudulLampiran').innerHTML = formatMultiline(
+      document.getElementById('judulLampiran').value
+    );
 
-    const pejabatLamp = document.getElementById('lampiranPejabat').value;
-    const nomorLampiranSpaced = preserveExactSpaces(nomorRaw.replace(/^NOMOR:\s*/i, ''));
-    const judulLampHtml = formatMultiline(document.getElementById('judulLampiran').value);
     const lampModel = document.getElementById('lampiranModel').value;
+    const allIndexed = state.personel.map((p, idx) => ({ p, num: idx + 1 }));
 
-    lampContainer.innerHTML = chunks.map((chunk, cIdx) => {
-      const isFirstLampPage = cIdx === 0;
-      const isLastLampPage = cIdx === chunks.length - 1;
-      const topPageNum = isFirstLampPage ? '' : `<div class="page-number-top">${cIdx + 2}</div>`;
-      const firstPageHeaderHtml = isFirstLampPage ? `
-        <div class="lampiran-header">
-          <div class="lampiran-meta">
-            <div class="lampiran-satu-baris">Lampiran Surat Perintah <span>${pejabatLamp}</span></div>
-            <table class="lampiran-meta-table">
-              <tr><td>Nomor</td><td>:</td><td class="keep-spaces">${nomorLampiranSpaced}</td></tr>
-              <tr><td>Tanggal</td><td>:</td><td class="keep-spaces">${tanggalSpaced}</td></tr>
-            </table>
+    // Alirkan tabel sesuai margin kertas; pisahkan ke halaman lanjutan hanya jika ada baris setelah batas tinggi kertas
+    lampMainFlow.innerHTML = buildLampiranTableHtml(allIndexed, lampModel);
+    document.getElementById('prevTtd2').innerHTML = ttdBlockHtml;
+    lampContContainer.innerHTML = '';
+
+    // Hitung baris yang melampaui tinggi kertas agar masuk halaman lanjutan (nomor mulai 2, bukan 3)
+    const paperRect = page2.getBoundingClientRect();
+    const tbodyRows = Array.from(lampMainFlow.querySelectorAll('tbody tr'));
+    const maxAllowedBottom = paperRect.bottom - 38;
+    const overflowStartIdx = tbodyRows.findIndex(tr => tr.getBoundingClientRect().bottom > maxAllowedBottom);
+
+    if (overflowStartIdx > 0 && overflowStartIdx < allIndexed.length) {
+      const firstPageRows = allIndexed.slice(0, overflowStartIdx);
+      const remainingRows = allIndexed.slice(overflowStartIdx);
+
+      lampMainFlow.innerHTML = buildLampiranTableHtml(firstPageRows, lampModel);
+      document.getElementById('prevTtd2').innerHTML = '';
+
+      // Bagi sisa baris secara proporsional sesuai tinggi baris pada kertas berikutnya
+      const contChunks = [];
+      const avgRowH = Math.max(
+        26,
+        tbodyRows
+          .slice(overflowStartIdx)
+          .reduce((sum, r) => sum + r.getBoundingClientRect().height, 0) / remainingRows.length
+      );
+      const usableH = (paperSize === 'a4' ? 267 : 300) * 3.7795 - 70;
+      const rowsPerContPage = Math.max(4, Math.floor(usableH / avgRowH));
+
+      for (let i = 0; i < remainingRows.length; i += rowsPerContPage) {
+        contChunks.push(remainingRows.slice(i, i + rowsPerContPage));
+      }
+
+      lampContContainer.innerHTML = contChunks.map((chunk, idx) => {
+        const lampPageNum = idx + 2;
+        const isLast = idx === contChunks.length - 1;
+        return `
+          <div class="paper ${paperSize} page-break">
+            <div class="page-number-top">${lampPageNum}</div>
+            <br><br>
+            ${buildLampiranTableHtml(chunk, lampModel)}
+            <div class="ttd-wrapper">${isLast ? ttdBlockHtml : ''}</div>
           </div>
-        </div>
-        <div class="lampiran-title">${judulLampHtml}</div>
-      ` : '';
-
-      return `
-        <div class="paper ${paperSize} page-break">
-          ${topPageNum}
-          ${firstPageHeaderHtml}
-          ${buildLampiranTableHtml(chunk, lampModel)}
-          <div class="ttd-wrapper">${isLastLampPage ? ttdBlockHtml : ''}</div>
-        </div>
-      `;
-    }).join('');
+        `;
+      }).join('');
+    }
   } else {
     lampOptions.style.display = 'none';
-    lampContainer.style.display = 'none';
-    lampContainer.innerHTML = '';
+    page2.style.display = 'none';
+    lampContContainer.style.display = 'none';
+    lampContContainer.innerHTML = '';
     prevKepada.innerHTML = state.personel.map((p, idx) => `
       <table class="sub-table" style="margin-bottom:6px;">
         ${state.personel.length > 1
@@ -578,9 +600,6 @@ function render() {
       <td class="justify">${u}</td>
     </tr>
   `).join('') + `</table>`;
-
-  const footer1 = document.getElementById('pageNum1');
-  if (footer1) footer1.textContent = '';
 }
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
@@ -691,7 +710,6 @@ function buildPayload() {
     pertimbangan: document.getElementById('pertimbangan').value,
     personelMode: document.getElementById('personelMode').value,
     lampiranModel: document.getElementById('lampiranModel').value,
-    rowsPerLampiranPage: document.getElementById('rowsPerLampiranPage').value,
     lampiranPejabat: document.getElementById('lampiranPejabat').value,
     judulLampiran: document.getElementById('judulLampiran').value,
     showTtd: document.getElementById('showTtd').checked,
@@ -869,7 +887,6 @@ function restoreHistory(idx) {
   document.getElementById('pertimbangan').value = data.pertimbangan || '';
   document.getElementById('personelMode').value = data.personelMode || 'lampiran';
   document.getElementById('lampiranModel').value = data.lampiranModel || 'panitia';
-  if (data.rowsPerLampiranPage) document.getElementById('rowsPerLampiranPage').value = data.rowsPerLampiranPage;
   document.getElementById('lampiranPejabat').value = data.lampiranPejabat || 'Karo Infohan Setjen Kemhan';
   document.getElementById('judulLampiran').value = data.judulLampiran || '';
   document.getElementById('showTtd').checked = data.showTtd !== false;
