@@ -85,13 +85,6 @@ function syncKopFontWithLogo() {
   if (fontInput) fontInput.value = autoPt;
   render();
 }
-}{
-  state.logoSrc = '';
-  document.getElementById('logoFileInput').value = '';
-  document.getElementById('logoUrlInput').value = '';
-  localStorage.removeItem(LOGO_STORAGE_KEY);
-  render();
-}
 
 function switchTab(tabId, btn) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -209,8 +202,7 @@ function formatMultiline(str) {
 }
 
 function render() {
-
- // 1. Kop & Logo (logo selalu di kiri teks, ukuran tulisan kop bisa disesuaikan)
+  // 1. Kop & Logo (logo selalu di kiri teks, ukuran tulisan kop bisa disesuaikan)
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
   const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 56;
@@ -415,6 +407,7 @@ async function saveToSheets() {
     kopLine3: document.getElementById('kopLine3').value,
     kopAlign: document.getElementById('kopAlign').value,
     logoHeight: document.getElementById('logoHeight').value,
+    kopFontSize: document.getElementById('kopFontSize').value,
     judulSurat: document.getElementById('judulSurat').value,
     nomorSurat: document.getElementById('nomorSurat').value,
     pertimbangan: document.getElementById('pertimbangan').value,
@@ -499,6 +492,7 @@ function restoreHistory(idx) {
   document.getElementById('kopLine3').value = data.kopLine3 || '';
   document.getElementById('kopAlign').value = data.kopAlign || 'left';
   if (data.logoHeight) document.getElementById('logoHeight').value = data.logoHeight;
+  if (data.kopFontSize) document.getElementById('kopFontSize').value = data.kopFontSize;
   document.getElementById('judulSurat').value = data.judulSurat || '';
   document.getElementById('nomorSurat').value = data.nomorSurat || '';
   document.getElementById('pertimbangan').value = data.pertimbangan || '';
