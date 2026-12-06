@@ -131,7 +131,7 @@
         <div id="tab3" class="tab-content">
           <label>Model Penampilan Personel</label>
           <select id="personelMode" onchange="render()">
-            <option value="lampiran" selected>Sesuai Daftar Terlampir (Otomatis Halaman 2 dst.)</option>
+            <option value="lampiran" selected>Sesuai Daftar Terlampir (Otomatis Halaman Lampiran)</option>
             <option value="langsung">Langsung di Badan Surat (Manual / 1-2 Orang)</option>
           </select>
 
@@ -142,13 +142,10 @@
               <option value="umum">Model Peserta / Umum (4 Kolom Tanpa Jabatan Tim)</option>
             </select>
 
-            <label>Baris Maksimal per Halaman Lampiran</label>
-            <input type="number" id="rowsPerLampiranPage" value="12" min="5" max="30" oninput="render()" />
-
             <label>Keterangan Pejabat pada Header Lampiran</label>
             <input type="text" id="lampiranPejabat" value="Karo Infohan Setjen Kemhan" oninput="render()" />
 
-            <label>Judul Lampiran (Halaman Lampiran)</label>
+            <label>Judul Lampiran</label>
             <textarea id="judulLampiran" rows="2" oninput="render()">DAFTAR TIM KEGIATAN BIRO INFORMASI PERTAHANAN SETJEN KEMHAN TAHUN 2026</textarea>
           </div>
 
@@ -196,7 +193,7 @@
 
       <!-- PANEL KANAN: PREVIEW KERTAS F4 / A4 -->
       <section id="previewPanel" class="preview-panel">
-        <!-- HALAMAN 1 -->
+        <!-- HALAMAN SURAT PERINTAH -->
         <div id="page1" class="paper f4">
           <div id="previewKop" class="kop-box"></div>
 
@@ -239,11 +236,27 @@
           </table>
 
           <div id="prevTtd1" class="ttd-wrapper"></div>
-          <div id="pageNum1" class="page-number-footer">Halaman 1</div>
         </div>
 
-        <!-- HALAMAN LAMPIRAN DINAMIS (HALAMAN 2 DAN SETERUSNYA) -->
-        <div id="lampiranPagesContainer"></div>
+        <!-- LAMPIRAN 1 (TANPA NOMOR HALAMAN) -->
+        <div id="page2" class="paper f4 page-break">
+          <div class="lampiran-header">
+            <div class="lampiran-meta">
+              <div class="lampiran-satu-baris">Lampiran Surat Perintah <span id="lampPejabat">Karo Infohan Setjen Kemhan</span></div>
+              <table class="lampiran-meta-table">
+                <tr><td>Nomor</td><td>:</td><td id="lampNomor" class="keep-spaces"></td></tr>
+                <tr><td>Tanggal</td><td>:</td><td id="lampTanggal" class="keep-spaces"></td></tr>
+              </table>
+            </div>
+          </div>
+
+          <div id="prevJudulLampiran" class="lampiran-title"></div>
+          <div id="lampiranMainFlow"></div>
+          <div id="prevTtd2" class="ttd-wrapper"></div>
+        </div>
+
+        <!-- LAMPIRAN LANJUTAN (MULAI ANGKA 2, 3, DST. DI TENGAH ATAS, TANPA HEADER & JUDUL LAMPIRAN) -->
+        <div id="lampiranContinuationContainer"></div>
       </section>
     </main>
   </div>
