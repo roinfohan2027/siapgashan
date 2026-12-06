@@ -279,12 +279,24 @@ function confirmResetPasswordWithCode() {
   closeModal('modalResetEmail');
 }
 
-function openUserManagementModal() {
+async function openUserManagementModal() {
   if (!activeSessionUser || activeSessionUser.role !== 'Administrator') {
     alert('Menu ini khusus untuk peran Administrator.');
     return;
   }
   openModal('modalUsers');
+
+  const gasUrl = getEffectiveGasUrl();
+  if (gasUrl) {
+    try {
+      const res = await fetch(gasUrl + '?action=getUsers');
+      const json = await res.json();
+      if (json.status === 'success' && Array.isArray(json.data) && json.data.length > 0) {
+        saveUsersList(json.data);
+      }
+    } catch (e) {}
+  }
+
   renderUsersTable();
 }
 
@@ -300,9 +312,9 @@ function renderUsersTable() {
           <th>NAMA</th>
           <th>USERNAME</th>
           <th>EMAIL</th>
-          <th style="width:14%;">PERAN</th>
-          <th style="width:12%;">STATUS</th>
-          <th style="width:22%;">AKSI</th>
+          <th style="width:13%;">PERAN</th>
+          <th style="width:11%;">STATUS</th>
+          <th style="width:26%;">AKSI</th>
         </tr>
       </thead>
       <tbody>
@@ -315,6 +327,7 @@ function renderUsersTable() {
             <td class="text-center">${u.role || 'Operator'}</td>
             <td class="text-center">${u.active === false ? 'Nonaktif' : 'Aktif'}</td>
             <td class="text-center">
+              <button type="button" class="btn btn-sm btn-primary" onclick="editUserAccount(${idx})">Edit</button>
               <button type="button" class="btn btn-sm btn-secondary" onclick="toggleUserActive(${idx})">${u.active === false ? 'Aktifkan' : 'Nonaktif'}</button>
               ${u.username !== 'admin'
                 ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteUserAccount(${idx})">Hapus</button>`
@@ -325,6 +338,70 @@ function renderUsersTable() {
       </tbody>
     </table>
   `;
+}
+
+async function editUserAccount(idx) {
+  const users = getUsersList();
+  const target = users[idx];
+  if (!target) return;
+
+  const nextNama = prompt('Nama Lengkap:', target.nama || '');
+  if (nextNama === null) return;
+
+  const nextEmail = prompt('Email Akun:', target.email || '');
+  if (nextEmail === null) return;
+
+  const cleanEmail = nextEmail.trim().toLowerCase();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    alert('Masukkan alamat email yang valid.');
+    return;
+  }
+
+  const nextRole = target.username === 'admin'
+    ? 'Administrator'
+    : (prompt('Peran (Operator / Administrator):', target.role || 'Operator') || target.role || 'Operator');
+
+  const nextPass = prompt('Sandi Baru (kosongkan jika tidak ingin mengubah sandi):', '');
+  if (nextPass === null) return;
+
+  target.nama = nextNama.trim() || target.nama;
+  target.email = cleanEmail;
+  target.role = (nextRole.trim() === 'Administrator') ? 'Administrator' : 'Operator';
+  if (nextPass.trim().length >= 4) {
+    target.password = nextPass.trim();
+  }
+
+  saveUsersList(users);
+
+  if (activeSessionUser && (activeSessionUser.id === target.id || activeSessionUser.username === target.username)) {
+    activeSessionUser.user = target.nama;
+    activeSessionUser.email = target.email;
+    activeSessionUser.role = target.role;
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(activeSessionUser));
+    showApp(activeSessionUser);
+  }
+
+  const gasUrl = getEffectiveGasUrl();
+  if (gasUrl) {
+    try {
+      await fetch(gasUrl, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'saveUser',
+          id: target.id,
+          nama: target.nama,
+          username: target.username,
+          email: target.email,
+          role: target.role,
+          password: target.password,
+          active: target.active !== false
+        })
+      });
+    } catch (e) {}
+  }
+
+  alert('Data akun berhasil diperbarui.');
+  renderUsersTable();
 }
 
 async function createUserAccount() {
@@ -387,6 +464,10 @@ async function createUserAccount() {
 function toggleUserActive(idx) {
   const users = getUsersList();
   if (!users[idx]) return;
+  if (users[idx].username === 'admin') {
+    alert('Akun Administrator utama tidak dapat dinonaktifkan.');
+    return;
+  }
   users[idx].active = users[idx].active === false ? true : false;
   saveUsersList(users);
   renderUsersTable();
@@ -644,6 +725,13 @@ function formatMultiline(str) {
   return (str || '').replace(/\n/g, '<br>');
 }
 
+function formatNextPersonPreview(item) {
+  if (!item || !item.p) return '';
+  const cleanName = String(item.p.nama || '').trim();
+  const firstWord = cleanName.split(/\s+/)[0] || '';
+  return `${item.num}. ${firstWord}...`;
+}
+
 function buildLampiranTableHtml(rowsWithIndex, lampModel) {
   if (lampModel === 'panitia') {
     return `
@@ -699,6 +787,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
 }
 
 function render() {
+  const paperSize = document.getElementById('paperSize').value.toLowerCase();
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
   const logoH = parseInt(document.getElementById('logoHeight').value, 10) || 56;
@@ -750,6 +839,7 @@ function render() {
   const page2 = document.getElementById('page2');
   const lampMainFlow = document.getElementById('lampiranMainFlow');
   const lampContContainer = document.getElementById('lampiranContinuationContainer');
+  const prevNextNote1 = document.getElementById('prevNextNote1');
   const prevKepada = document.getElementById('prevKepada');
 
   const showTtd = document.getElementById('showTtd').checked;
@@ -774,8 +864,9 @@ function render() {
   if (mode === 'lampiran') {
     lampOptions.style.display = 'block';
     page2.style.display = 'block';
-    lampContContainer.style.display = 'none';
     lampContContainer.innerHTML = '';
+    lampContContainer.style.display = 'none';
+    if (prevNextNote1) prevNextNote1.innerHTML = '';
 
     prevKepada.innerHTML = `
       <table class="kurung-table">
@@ -809,11 +900,66 @@ function render() {
 
     lampMainFlow.innerHTML = buildLampiranTableHtml(allIndexed, lampModel);
     document.getElementById('prevTtd2').innerHTML = ttdBlockHtml;
+
+    const paperRect = page2.getBoundingClientRect();
+    const tbodyRows = Array.from(lampMainFlow.querySelectorAll('tbody tr'));
+    const maxAllowedBottom = paperRect.bottom - 52;
+    const overflowStartIdx = tbodyRows.findIndex(tr => tr.getBoundingClientRect().bottom > maxAllowedBottom);
+
+    if (overflowStartIdx > 0 && overflowStartIdx < allIndexed.length) {
+      const firstPageRows = allIndexed.slice(0, overflowStartIdx);
+      const remainingRows = allIndexed.slice(overflowStartIdx);
+
+      lampMainFlow.innerHTML = buildLampiranTableHtml(firstPageRows, lampModel);
+      document.getElementById('prevTtd2').innerHTML = '';
+
+      const contChunks = [];
+      const avgRowH = Math.max(
+        26,
+        tbodyRows
+          .slice(overflowStartIdx)
+          .reduce((sum, r) => sum + r.getBoundingClientRect().height, 0) / remainingRows.length
+      );
+      const usableH = (paperSize === 'a4' ? 267 : 300) * 3.7795 - 85;
+      const rowsPerContPage = Math.max(4, Math.floor(usableH / avgRowH));
+
+      for (let i = 0; i < remainingRows.length; i += rowsPerContPage) {
+        contChunks.push(remainingRows.slice(i, i + rowsPerContPage));
+      }
+
+      if (prevNextNote1 && contChunks[0] && contChunks[0][0]) {
+        const note1 = formatNextPersonPreview(contChunks[0][0]);
+        prevNextNote1.innerHTML = note1 ? `<div class="lampiran-next-note">${note1}</div>` : '';
+      }
+
+      lampContContainer.style.display = 'block';
+      lampContContainer.innerHTML = contChunks.map((chunk, idx) => {
+        const lampPageNum = idx + 2;
+        const isLast = idx === contChunks.length - 1;
+        const nextChunk = !isLast ? contChunks[idx + 1] : null;
+        const nextFirst = nextChunk && nextChunk[0] ? nextChunk[0] : null;
+        const nextLabel = formatNextPersonPreview(nextFirst);
+        const nextNoteHtml = nextLabel
+          ? `<div class="lampiran-next-note">${nextLabel}</div>`
+          : '';
+
+        return `
+          <div class="paper ${paperSize} page-break">
+            <div class="page-number-top">${lampPageNum}</div>
+            <br><br>
+            ${buildLampiranTableHtml(chunk, lampModel)}
+            <div class="ttd-wrapper">${isLast ? ttdBlockHtml : ''}</div>
+            ${nextNoteHtml}
+          </div>
+        `;
+      }).join('');
+    }
   } else {
     lampOptions.style.display = 'none';
     page2.style.display = 'none';
     lampContContainer.style.display = 'none';
     lampContContainer.innerHTML = '';
+    if (prevNextNote1) prevNextNote1.innerHTML = '';
     prevKepada.innerHTML = state.personel.map((p, idx) => `
       <table class="sub-table" style="margin-bottom:6px;">
         ${state.personel.length > 1
