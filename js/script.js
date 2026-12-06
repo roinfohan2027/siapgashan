@@ -271,6 +271,19 @@ function renderEditors() {
     </div>
   `).join('');
 
+  const footerEl = document.getElementById('personelListFooter');
+  if (footerEl) {
+    footerEl.innerHTML = state.personel.length > 0 ? `
+      <div class="row-between" style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
+        <small>Tambah personel lagi:</small>
+        <div>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="openPegawaiPicker()">📒 Pilih Pegawai</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="addPersonel()">+ Tambah</button>
+        </div>
+      </div>
+    ` : '';
+  }
+
   document.getElementById('untukList').innerHTML = state.untuk.map((u, idx) => `
     <div class="card-item">
       <div class="row-between">
