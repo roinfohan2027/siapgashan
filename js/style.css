@@ -197,14 +197,33 @@ hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
 .ttd-space { height: 62px; }
 .ttd-nama { font-weight: bold; }
 
-/* LAMPIRAN */
-.lampiran-header { display: flex; justify-content: flex-end; margin-bottom: 14px; }
-.lampiran-meta { font-size: 10.5pt; }
+/* LAMPIRAN: L PADA LAMPIRAN, N PADA NOMOR, DAN T PADA TANGGAL SEJAJAR KIRI */
+.lampiran-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+.lampiran-meta {
+  font-size: 10.5pt;
+  text-align: left;
+}
 .lampiran-satu-baris {
   white-space: nowrap;
   margin-bottom: 2px;
 }
-.lampiran-meta-table td { padding: 1px 3px; vertical-align: top; }
+.lampiran-meta-table {
+  border-collapse: collapse;
+}
+.lampiran-meta-table td {
+  padding: 1px 0;
+  vertical-align: top;
+}
+.lampiran-meta-table td:nth-child(1) {
+  padding-right: 10px;
+}
+.lampiran-meta-table td:nth-child(2) {
+  padding-right: 6px;
+}
 .lampiran-title {
   text-align: center;
   font-weight: bold;
