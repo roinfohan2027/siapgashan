@@ -71,11 +71,11 @@
           <input type="text" id="kopLine2" value="SEKRETARIAT JENDERAL" oninput="render()" />
           <label>Baris 3 Kop (Unit Kerja)</label>
           <input type="text" id="kopLine3" value="BIRO INFORMASI PERTAHANAN" oninput="render()" />
-          <label>Model Tampilan Kop</label>
+        <label>Model Tampilan Kop</label>
           <select id="kopAlign" onchange="render()">
-            <option value="left" selected>Rata Kiri + Garis Bawah (Standar Biro Infohan)</option>
-            <option value="center-garuda">Rata Tengah + Logo / Lambang (Kop Menteri)</option>
-            <option value="center-kemhan">Rata Tengah (Kop Sekjen / Instansi)</option>
+            <option value="tepi-kiri" selected>Tepi (Logo di Kiri, Blok di Tepi Kiri)</option>
+            <option value="tengah-logo-kiri">Tengah (Logo di Kiri, Blok di Tengah)</option>
+            <option value="tengah-logo-atas">Tengah (Logo di Atas Teks)</option>
           </select>
         </div>
       </div>
