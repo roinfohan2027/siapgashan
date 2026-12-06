@@ -903,11 +903,10 @@ function render() {
 
     const paperRect = page2.getBoundingClientRect();
     const tbodyRows = Array.from(lampMainFlow.querySelectorAll('tbody tr'));
-    const maxAllowedBottom = paperRect.bottom - 140;
+    const maxAllowedBottom = paperRect.bottom - 135;
     let overflowStartIdx = tbodyRows.findIndex(tr => tr.getBoundingClientRect().bottom > maxAllowedBottom);
 
     if (overflowStartIdx > 1 && overflowStartIdx < allIndexed.length) {
-      overflowStartIdx = Math.max(1, overflowStartIdx - 1);
       const firstPageRows = allIndexed.slice(0, overflowStartIdx);
       const remainingRows = allIndexed.slice(overflowStartIdx);
 
@@ -920,11 +919,11 @@ function render() {
         .map(r => r.getBoundingClientRect().height)
         .filter(h => h > 0);
       const avgRowH = measuredHeights.length > 0
-        ? Math.max(46, measuredHeights.reduce((sum, h) => sum + h, 0) / measuredHeights.length)
-        : 48;
+        ? Math.max(40, measuredHeights.reduce((sum, h) => sum + h, 0) / measuredHeights.length)
+        : 44;
       const pageMmH = paperSize === 'a4' ? 255 : 288;
-      const usableH = pageMmH * 3.7795 - 140;
-      const rowsPerContPage = Math.max(3, Math.min(18, Math.floor(usableH / avgRowH)));
+      const usableH = pageMmH * 3.7795 - 120;
+      const rowsPerContPage = Math.max(4, Math.floor(usableH / avgRowH));
 
       for (let i = 0; i < remainingRows.length; i += rowsPerContPage) {
         contChunks.push(remainingRows.slice(i, i + rowsPerContPage));
