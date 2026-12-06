@@ -494,12 +494,11 @@ function render() {
 
     prevKepada.innerHTML = `
       <table class="kurung-table">
-        <tr><td class="kurung-label">Nama</td><td class="kurung-mark">)</td><td></td></tr>
-        <tr><td class="kurung-label">Pangkat/Korp/Gol/NRP/NIP</td><td class="kurung-mark">)</td><td><strong>sesuai daftar terlampir</strong></td></tr>
-        <tr><td class="kurung-label">Jabatan</td><td class="kurung-mark">)</td><td></td></tr>
+        <tr><td class="kurung-label">Nama</td><td class="kurung-colon">:</td><td class="kurung-mark">)</td><td></td></tr>
+        <tr><td class="kurung-label">Pangkat/Korp/Gol/NRP/NIP</td><td class="kurung-colon">:</td><td class="kurung-mark">)</td><td><strong>sesuai daftar terlampir</strong></td></tr>
+        <tr><td class="kurung-label">Jabatan</td><td class="kurung-colon">:</td><td class="kurung-mark">)</td><td></td></tr>
       </table>
     `;
-
     document.getElementById('prevTtd1').innerHTML = showTtd ? `
       <div class="ttd-box">
         <div>Dikeluarkan di ${tempat}</div>
