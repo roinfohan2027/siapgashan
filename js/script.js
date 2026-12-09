@@ -917,8 +917,7 @@ function render() {
     page2.style.display = 'block';
     lampContContainer.innerHTML = '';
     lampContContainer.style.display = 'none';
-    if (prevNextNote1) prevNextNote1.innerHTML = `<div style="margin-left:${document.getElementById('penyambungPosisi')?.value||65}%;margin-top:${document.getElementById('penyambungAtas')?.value||0}px;text-align:left">${(document.getElementById('penyambung1')?.value||'').replace(/
-/g,'<br>')}</div>`;
+    if (prevNextNote1) prevNextNote1.innerHTML = `<div style="margin-left:${document.getElementById('penyambungPosisi')?.value||65}%;margin-top:${document.getElementById('penyambungAtas')?.value||0}px;text-align:left">${(document.getElementById('penyambung1')?.value||'').replace(/\n/g,'<br>')}</div>`;
 
 const DEFAULT_USERS = [
   {
