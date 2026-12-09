@@ -917,7 +917,7 @@ function render() {
     page2.style.display = 'block';
     lampContContainer.innerHTML = '';
     lampContContainer.style.display = 'none';
-    if (prevNextNote1) prevNextNote1.innerHTML = '';
+    if (prevNextNote1) prevNextNote1.innerHTML = `<div style="margin-left:${document.getElementById('penyambungPosisi')?.value||65}%;margin-top:${document.getElementById('penyambungAtas')?.value||0}px;text-align:left">${(document.getElementById('penyambungList')?.value||'').replace(/\n/g,'<br>')}</div>`;
 
     prevKepada.innerHTML = `
       <table class="kurung-table">
@@ -969,7 +969,7 @@ function render() {
 
       if (prevNextNote1 && contChunks[0] && contChunks[0][0]) {
         const note1 = formatNextPersonPreview(contChunks[0][0]);
-        prevNextNote1.innerHTML = '';
+        prevNextNote1.innerHTML = `<div style="margin-left:${document.getElementById('penyambungPosisi')?.value||65}%;margin-top:${document.getElementById('penyambungAtas')?.value||0}px;text-align:left">${(document.getElementById('penyambungList')?.value||'').replace(/\n/g,'<br>')}</div>`;
       }
 
       lampContContainer.style.display = 'block';
@@ -998,7 +998,7 @@ function render() {
     page2.style.display = 'none';
     lampContContainer.style.display = 'none';
     lampContContainer.innerHTML = '';
-    if (prevNextNote1) prevNextNote1.innerHTML = '';
+    if (prevNextNote1) prevNextNote1.innerHTML = `<div style="margin-left:${document.getElementById('penyambungPosisi')?.value||65}%;margin-top:${document.getElementById('penyambungAtas')?.value||0}px;text-align:left">${(document.getElementById('penyambungList')?.value||'').replace(/\n/g,'<br>')}</div>`;
     prevKepada.innerHTML = state.personel.map((p, idx) => `
       <table class="sub-table" style="margin-bottom:6px;">
         ${state.personel.length > 1
