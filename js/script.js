@@ -962,7 +962,7 @@ function render() {
 
       if (prevNextNote1 && contChunks[0] && contChunks[0][0]) {
         const note1 = formatNextPersonPreview(contChunks[0][0]);
-        prevNextNote1.innerHTML = note1 ? `<div class="lampiran-next-note">${note1}</div>` : '';
+        prevNextNote1.innerHTML = '';
       }
 
       lampContContainer.style.display = 'block';
@@ -981,7 +981,7 @@ function render() {
             <div class="page-number-top">${lampPageNum}</div>
             ${buildLampiranTableHtml(chunk, lampModel)}
             <div class="ttd-wrapper">${isLast ? ttdBlockHtml : ''}</div>
-            ${nextNoteHtml}
+            
           </div>
         `;
       }).join('');
