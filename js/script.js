@@ -308,7 +308,7 @@ function renderUsersTable() {
     <table class="lampiran-table ">
       <thead>
         <tr>
-          <th style="width:6%;">NO</th>
+          <th style="width:${ket?5:6}%;">NO</th>
           <th>NAMA</th>
           <th>USERNAME</th>
           <th>EMAIL</th>
@@ -740,11 +740,11 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
       <table class="lampiran-table ">
         <thead>
           <tr>
-            <th style="width:6%;">NO</th>
-            <th style="width:23%;">NAMA</th>
-            <th style="width:21%;">PANGKAT/GOL<br>NRP/NIP</th>
-            <th style="width:30%;">JABATAN</th>
-            <th style="width:20%;">${(document.getElementById('judulJabatanTim')||{}).value||'JABATAN DALAM TIM'}</th>${ket?'<th class="col-keterangan">KET</th>':''}
+            <th style="width:${ket?5:6}%;">NO</th>
+            <th style="width:${ket?19:23}%;">NAMA</th>
+            <th style="width:${ket?20:21}%;">PANGKAT/GOL<br>NRP/NIP</th>
+            <th style="width:${ket?23:30}%;">JABATAN</th>
+            <th style="width:${ket?18:20}%;">${(document.getElementById('judulJabatanTim')||{}).value||'JABATAN DALAM TIM'}</th>${ket?'<th class="col-keterangan" style="width:15%;">KET</th>':''}
           </tr>
           <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td>${ket?'<td>6</td>':''}</tr>
         </thead>
@@ -767,10 +767,10 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
     <table class="lampiran-table ">
       <thead>
         <tr>
-          <th style="width:6%;">NO</th>
+          <th style="width:${ket?5:6}%;">NO</th>
           <th style="width:27%;">NAMA</th>
           <th style="width:24%;">PANGKAT/GOL<br>NRP/NIP</th>
-          <th style="width:43%;">JABATAN</th>${ket?'<th class="col-keterangan">KET</th>':''}
+          <th style="width:43%;">JABATAN</th>${ket?'<th class="col-keterangan" style="width:15%;">KET</th>':''}
         </tr>
         <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td>${ket?'<td>5</td>':''}</tr>
       </thead>
