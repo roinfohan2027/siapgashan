@@ -891,7 +891,7 @@ function render() {
   const tempat = document.getElementById('tempatSurat').value;
   const tanggalRaw = document.getElementById('tanggalSurat').value;
   const tanggalSpaced = preserveExactSpaces(tanggalRaw);
-  const jabTtd = document.getElementById('jabatanTtd').value;
+  let jabTtd = document.getElementById('jabatanTtd').value.trim(); if(jabTtd && !jabTtd.endsWith(',')) jabTtd += ',';
   const namaTtd = document.getElementById('namaTtd').value;
   const pangkatTtd = document.getElementById('pangkatTtd').value;
 
@@ -1354,8 +1354,17 @@ async function openPegawaiPicker(targetIndex = null) {
     try {
       const res = await fetch(gasUrl + '?action=getPegawai');
       const json = await res.json();
-      if (json.data) {
-        list = json.data;
+      if (Array.isArray(json.data) && json.data.length) {
+        // Gabung data Spreadsheet + data tersimpan di browser ini.
+        // Balasan kosong dari Spreadsheet tidak boleh menghapus data lokal
+        // yang sudah disimpan, supaya data tetap terlihat di layar.
+        const seen = new Set();
+        list = [...json.data, ...list].filter(p => {
+          const key = `${(p.nama || '').trim().toLowerCase()}|${(p.pangkat || '').trim().toLowerCase()}`;
+          if (!p.nama || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
         localStorage.setItem(PEGAWAI_LOCAL_KEY, JSON.stringify(list));
       }
     } catch (e) {}
@@ -1363,11 +1372,12 @@ async function openPegawaiPicker(targetIndex = null) {
 
   window._pegawaiCache = list;
   if (list.length === 0) {
-    container.innerHTML = '<p>Belum ada data pegawai di Spreadsheet.</p><button type="button" class="btn btn-primary" onclick="seedPegawaiDariPersonel()">Ambil dari personel saat ini & simpan ke database</button>';
+    container.innerHTML = '<p>Belum ada data pegawai yang tampil.</p><button type="button" class="btn btn-primary" onclick="seedPegawaiDariPersonel()">Ambil dari personel saat ini & simpan ke database</button>';
     return;
   }
 
   container.innerHTML = `
+    <p><strong>${list.length} pegawai tampil.</strong> <button type="button" class="btn btn-sm btn-primary" onclick="seedPegawaiDariPersonel()">Perbarui dari personel saat ini</button></p>
     <table class="lampiran-table">
       <thead><tr><th>Nama</th><th>Pangkat/Gol &amp; NRP/NIP</th><th>Jabatan</th><th>Aksi</th></tr></thead>
       <tbody>
@@ -1441,5 +1451,6 @@ async function seedPegawaiDariPersonel(){
   localStorage.setItem(PEGAWAI_LOCAL_KEY,JSON.stringify(list));
   const gasUrl=getEffectiveGasUrl();
   if(gasUrl){for(const p of list){try{await fetch(gasUrl,{method:'POST',body:JSON.stringify({action:'savePegawai',...p})});}catch(e){}}}
-  openPegawaiPicker(insertPegawaiAtIndex);
+  await openPegawaiPicker(insertPegawaiAtIndex);
+  alert(list.length + ' pegawai tersimpan dan sekarang tampil di Database Master Pegawai.');
 }
