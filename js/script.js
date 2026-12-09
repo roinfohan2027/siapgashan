@@ -305,7 +305,7 @@ function renderUsersTable() {
   const users = getUsersList();
 
   container.innerHTML = `
-    <table class="lampiran-table">
+    <table class="lampiran-table ${ket?'with-ket':''}">
       <thead>
         <tr>
           <th style="width:6%;">NO</th>
@@ -737,7 +737,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
   const ket = document.getElementById('showKeterangan') && document.getElementById('showKeterangan').checked;
   if (lampModel === 'panitia') {
     return `
-      <table class="lampiran-table">
+      <table class="lampiran-table ${ket?'with-ket':''}">
         <thead>
           <tr>
             <th style="width:6%;">NO</th>
@@ -764,7 +764,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
   }
 
   return `
-    <table class="lampiran-table">
+    <table class="lampiran-table ${ket?'with-ket':''}">
       <thead>
         <tr>
           <th style="width:6%;">NO</th>
@@ -1038,7 +1038,7 @@ function renderJabatanList() {
     return;
   }
   container.innerHTML = `
-    <table class="lampiran-table">
+    <table class="lampiran-table ${ket?'with-ket':''}">
       <thead>
         <tr>
           <th style="width:8%;">NO</th>
@@ -1367,7 +1367,7 @@ async function openPegawaiPicker(targetIndex = null) {
   }
 
   container.innerHTML = `
-    <table class="lampiran-table">
+    <table class="lampiran-table ${ket?'with-ket':''}">
       <thead><tr><th>Nama</th><th>Pangkat/Gol &amp; NRP/NIP</th><th>Jabatan</th><th>Aksi</th></tr></thead>
       <tbody>
         ${list.map((p, i) => `

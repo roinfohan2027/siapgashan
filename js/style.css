@@ -444,3 +444,10 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .topbar{background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.4) 45%,transparent 62%),linear-gradient(120deg,#450a0a,#7f1d1d 55%,#991b1b) !important;color:#fff}
 .btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 5px 14px rgba(69,10,10,.3)}
 .lampiran-table .col-keterangan{width:1%;min-width:90px;max-width:220px;white-space:normal;word-break:break-word}
+.lampiran-table.with-ket{table-layout:auto;width:100%}
+.lampiran-table.with-ket th,.lampiran-table.with-ket td{width:auto !important;word-break:break-word}
+.lampiran-table.with-ket th:nth-child(1){width:6% !important}
+.lampiran-table.with-ket th:nth-child(2){width:20% !important}
+.lampiran-table.with-ket th:nth-child(3){width:18% !important}
+.lampiran-table.with-ket th:nth-child(4){width:24% !important}
+.lampiran-table.with-ket .col-keterangan{min-width:80px;max-width:180px}
