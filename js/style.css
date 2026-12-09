@@ -488,3 +488,4 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 @media print{.lampiran-table .col-pangkat{font-size:8.5pt !important;letter-spacing:-.2px}}
 .lampiran-next-note{display:none !important}
 @media print{.lampiran-next-note{display:none !important}}
+@media print{.lampiran-table th,.lampiran-table td{font-size:10.5pt;padding:2px 4px;line-height:1.15}}
