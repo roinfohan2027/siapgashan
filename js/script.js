@@ -1161,6 +1161,24 @@ function buildPayload() {
     tembusanList: document.getElementById('tembusanList')?.value || '',
     tembusanPosisi: document.getElementById('tembusanPosisi')?.value || '0',
     tembusanAtas: document.getElementById('tembusanAtas')?.value || '36',
+    penyambung1: document.getElementById('penyambung1')?.value || '',
+    penyambungPosisi1: document.getElementById('penyambungPosisi1')?.value || '65',
+    penyambungAtas1: document.getElementById('penyambungAtas1')?.value || '0',
+    penyambung2: document.getElementById('penyambung2')?.value || '',
+    penyambungPosisi2: document.getElementById('penyambungPosisi2')?.value || '65',
+    penyambungAtas2: document.getElementById('penyambungAtas2')?.value || '0',
+    penyambung3: document.getElementById('penyambung3')?.value || '',
+    penyambungPosisi3: document.getElementById('penyambungPosisi3')?.value || '65',
+    penyambungAtas3: document.getElementById('penyambungAtas3')?.value || '0',
+    penyambung4: document.getElementById('penyambung4')?.value || '',
+    penyambungPosisi4: document.getElementById('penyambungPosisi4')?.value || '65',
+    penyambungAtas4: document.getElementById('penyambungAtas4')?.value || '0',
+    penyambung5: document.getElementById('penyambung5')?.value || '',
+    penyambungPosisi5: document.getElementById('penyambungPosisi5')?.value || '65',
+    penyambungAtas5: document.getElementById('penyambungAtas5')?.value || '0',
+    penyambung6: document.getElementById('penyambung6')?.value || '',
+    penyambungPosisi6: document.getElementById('penyambungPosisi6')?.value || '65',
+    penyambungAtas6: document.getElementById('penyambungAtas6')?.value || '0',
     state: stateWithoutHeavyLogo
   };
 }
@@ -1351,6 +1369,11 @@ function restoreHistory(idx) {
   if (document.getElementById('tembusanList')) document.getElementById('tembusanList').value = data.tembusanList || '';
   if (document.getElementById('tembusanPosisi')) document.getElementById('tembusanPosisi').value = data.tembusanPosisi ?? '0';
   if (document.getElementById('tembusanAtas')) document.getElementById('tembusanAtas').value = data.tembusanAtas ?? '36';
+  for (let i = 1; i <= 6; i++) {
+    if (document.getElementById('penyambung' + i)) document.getElementById('penyambung' + i).value = data['penyambung' + i] || '';
+    if (document.getElementById('penyambungPosisi' + i)) document.getElementById('penyambungPosisi' + i).value = data['penyambungPosisi' + i] ?? '65';
+    if (document.getElementById('penyambungAtas' + i)) document.getElementById('penyambungAtas' + i).value = data['penyambungAtas' + i] ?? '0';
+  }
 
   const previousLogo = state.logoSrc;
   state = data.state || state;
