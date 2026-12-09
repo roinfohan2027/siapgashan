@@ -831,6 +831,7 @@ function splitRowsByDirectDomBounds(rowsWithIndex, lampModel, bottomReservePx) {
 }
 
 function render() {
+  const _pp=document.getElementById('previewPanel'); const _st=_pp?_pp.scrollTop:0;
   const paperSize = document.getElementById('paperSize').value.toLowerCase();
   const preset = document.getElementById('kopPreset').value;
   const kopBox = document.getElementById('previewKop');
@@ -1018,6 +1019,7 @@ function render() {
     ` : '';
   }
 
+  if(_pp) _pp.scrollTop=_st;
   document.getElementById('prevUntuk').innerHTML = `<table class="sub-table">` + state.untuk.map((u, i) => `
     <tr>
       <td class="sub-no">${i + 1}.</td>
