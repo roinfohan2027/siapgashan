@@ -744,7 +744,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
             <th style="width:23%;">NAMA</th>
             <th style="width:21%;">PANGKAT/GOL<br>NRP/NIP</th>
             <th style="width:30%;">JABATAN</th>
-            <th style="width:20%;">JABATAN<br>DALAM TIM</th>${ket?'<th style="width:18%;">KETERANGAN</th>':''}
+            <th style="width:20%;">JABATAN<br>DALAM TIM</th>${ket?'<th class="col-keterangan">KETERANGAN</th>':''}
           </tr>
           <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td>${ket?'<td>6</td>':''}</tr>
         </thead>
@@ -755,7 +755,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
               <td>${p.nama}</td>
               <td class="text-center col-pangkat">${formatMultiline(p.pangkat)}</td>
               <td class="text-justify">${p.jabatan}</td>
-              <td class="text-center">${p.jabatanTim}</td>${ket?`<td>${p.keterangan||''}</td>`:''}
+              <td class="text-center">${p.jabatanTim}</td>${ket?`<td class="col-keterangan">${p.keterangan||''}</td>`:''}
             </tr>
           `).join('')}
         </tbody>
@@ -770,7 +770,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
           <th style="width:6%;">NO</th>
           <th style="width:27%;">NAMA</th>
           <th style="width:24%;">PANGKAT/GOL<br>NRP/NIP</th>
-          <th style="width:43%;">JABATAN</th>${ket?'<th style="width:20%;">KETERANGAN</th>':''}
+          <th style="width:43%;">JABATAN</th>${ket?'<th class="col-keterangan">KETERANGAN</th>':''}
         </tr>
         <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td>${ket?'<td>5</td>':''}</tr>
       </thead>
@@ -780,7 +780,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
             <td class="text-center">${num}.</td>
             <td>${p.nama}</td>
             <td class="text-center col-pangkat">${formatMultiline(p.pangkat)}</td>
-            <td class="text-justify">${p.jabatan}</td>${ket?`<td>${p.keterangan||''}</td>`:''}
+            <td class="text-justify">${p.jabatan}</td>${ket?`<td class="col-keterangan">${p.keterangan||''}</td>`:''}
           </tr>
         `).join('')}
       </tbody>
