@@ -987,7 +987,7 @@ function render() {
           <div class="paper ${paperSize}">
             <div class="page-number-top">${lampPageNum}</div>
             ${buildLampiranTableHtml(chunk, lampModel)}
-            <div class="ttd-wrapper">${isLast ? ttdBlockHtml : ''}</div>
+            <div class="ttd-wrapper">${isLast ? ttdBlockHtml : ''}</div><div style="margin-left:${document.getElementById('penyambungPosisi')?.value||65}%;margin-top:${document.getElementById('penyambungAtas')?.value||0}px;text-align:left">${(document.getElementById('penyambungList')?.value||'').replace(/\n/g,'<br>')}</div>
             
           </div>
         `;
