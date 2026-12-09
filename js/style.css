@@ -481,3 +481,4 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 #prevTtd1 .ttd-box{margin-left:auto;width:270px}
 .ttd-wrapper{display:block !important}
 .ttd-wrapper .ttd-box{margin-left:auto;width:270px}
+@media print{.paper{line-height:1.25}.ttd-space{height:42px}.ttd-wrapper{break-inside:avoid}}
