@@ -451,3 +451,11 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .lampiran-table.with-ket th:nth-child(3){width:18% !important}
 .lampiran-table.with-ket th:nth-child(4){width:24% !important}
 .lampiran-table.with-ket .col-keterangan{min-width:80px;max-width:180px}
+.lampiran-table.with-ket{width:100% !important;table-layout:fixed}
+.lampiran-table.with-ket th{white-space:normal;overflow-wrap:normal;word-break:normal;font-size:10pt}
+.lampiran-table.with-ket th:nth-child(1){width:5% !important}
+.lampiran-table.with-ket th:nth-child(2){width:20% !important}
+.lampiran-table.with-ket th:nth-child(3){width:18% !important}
+.lampiran-table.with-ket th:nth-child(4){width:25% !important}
+.lampiran-table.with-ket th:nth-child(5){width:17% !important}
+.lampiran-table.with-ket th:nth-child(6){width:15% !important}
