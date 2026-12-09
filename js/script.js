@@ -1429,3 +1429,9 @@ async function saveNewPegawai() {
   document.getElementById('newPegJabatan').value = '';
   openPegawaiPicker(insertPegawaiAtIndex);
 }
+
+function saveToWord(){
+  const isi=document.getElementById('previewPanel').innerHTML;
+  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px}</style></head><body>'+isi+'</body></html>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/msword'}));a.download='SPRIN-Siap-Gas-Han.doc';a.click();URL.revokeObjectURL(a.href);
+}
