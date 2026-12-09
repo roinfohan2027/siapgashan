@@ -895,8 +895,10 @@ function render() {
   const namaTtd = document.getElementById('namaTtd').value;
   const pangkatTtd = document.getElementById('pangkatTtd').value;
 
-  const parafLines=(document.getElementById('parafList')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
-  const parafHtml=parafLines.length?`<div style="margin-left:${document.getElementById('parafPosisi')?.value||0}%;font-size:${document.getElementById('parafUkuran')?.value||11}pt;text-align:left;margin-top:18px">Paraf :<br><table style="border-collapse:collapse">${parafLines.map((x,i)=>`<tr><td style="padding:0 6px 0 0">${i+1}. ${x}</td><td style="padding:0">:</td></tr>`).join('')}</table></div>`:'';
+  const parafLines=(document.getElementById('parafList2')?.value||document.getElementById('parafList')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const parafHtml=parafLines.length?`<div style="margin-left:${document.getElementById('parafPosisi2')?.value||0}%;font-size:${document.getElementById('parafUkuran2')?.value||11}pt;text-align:left;margin-top:18px">Paraf :<br><table style="border-collapse:collapse">${parafLines.map((x,i)=>`<tr><td style="padding:0 6px 0 0">${i+1}. ${x}</td><td style="padding:0">:</td></tr>`).join('')}</table></div>`:'';
+  const paraf1Lines=(document.getElementById('parafList')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const paraf1Html=paraf1Lines.length?`<div style="margin-left:${document.getElementById('parafPosisi')?.value||0}%;font-size:${document.getElementById('parafUkuran')?.value||11}pt;text-align:left;margin-top:18px">Paraf :<br><table style="border-collapse:collapse">${paraf1Lines.map((x,i)=>`<tr><td style="padding:0 6px 0 0">${i+1}. ${x}</td><td style="padding:0">:</td></tr>`).join('')}</table></div>`:'';
   const ttdBlockHtml = showTtd ? `
     <div class="ttd-box">
       <div class="keep-spaces">${tempat}, ${tanggalSpaced}</div>
@@ -929,7 +931,7 @@ function render() {
         <div style="margin-top:6px;">${jabTtd}</div>
         <div class="ttd-space"></div>
         <div class="ttd-nama">${namaTtd}</div>
-        <div>${pangkatTtd}</div>
+        <div>${pangkatTtd}</div>${paraf1Html}
       </div>
     ` : '';
 
@@ -1011,7 +1013,7 @@ function render() {
         <div style="margin-top:6px;">${jabTtd}</div>
         <div class="ttd-space"></div>
         <div class="ttd-nama">${namaTtd}</div>
-        <div>${pangkatTtd}</div>
+        <div>${pangkatTtd}</div>${paraf1Html}
       </div>
     ` : '';
   }
