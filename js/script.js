@@ -895,13 +895,15 @@ function render() {
   const namaTtd = document.getElementById('namaTtd').value;
   const pangkatTtd = document.getElementById('pangkatTtd').value;
 
+  const parafLines=(document.getElementById('parafList')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const parafHtml=parafLines.length?`<div style="margin-left:${document.getElementById('parafPosisi')?.value||0}%;font-size:${document.getElementById('parafUkuran')?.value||11}pt;text-align:left;margin-top:18px">Paraf :<br>${parafLines.map((x,i)=>`${i+1}. ${x} :`).join('<br>')}</div>`:'';
   const ttdBlockHtml = showTtd ? `
     <div class="ttd-box">
       <div class="keep-spaces">${tempat}, ${tanggalSpaced}</div>
       <div style="margin-top:4px;">${jabTtd}</div>
       <div class="ttd-space"></div>
       <div class="ttd-nama">${namaTtd}</div>
-      <div>${pangkatTtd}</div>
+      <div>${pangkatTtd}</div>${parafHtml}
     </div>
   ` : '';
 

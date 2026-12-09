@@ -197,6 +197,12 @@
             <input type="text" id="namaTtd" value="Rico Ricardo Sirait, B.S., M.MDS." oninput="render()" />
             <label>Pangkat / Korps / Golongan / NIP</label>
             <input type="text" id="pangkatTtd" value="Brigadir Jenderal TNI" oninput="render()" />
+            <label>Paraf (satu baris satu nama, dst)</label>
+            <textarea id="parafList" rows="4" oninput="render()" placeholder="Nama 1&#10;Nama 2&#10;Nama 3"></textarea>
+            <label>Posisi Paraf (geser kiri-kanan)</label>
+            <input type="range" id="parafPosisi" min="0" max="70" value="0" oninput="render()" />
+            <label>Ukuran Tulisan Paraf (pt)</label>
+            <input type="range" id="parafUkuran" min="8" max="16" value="11" oninput="render()" />
           </div>
         </div>
       </section>
