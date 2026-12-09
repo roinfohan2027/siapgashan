@@ -900,6 +900,8 @@ function render() {
   const parafHtml=parafLines.length?`<div style="margin-left:${document.getElementById('parafPosisi2')?.value||0}%;font-size:${document.getElementById('parafUkuran2')?.value||11}pt;text-align:left;margin-top:${document.getElementById('parafAtas2')?.value||18}px">Paraf:<br><table style="border-collapse:collapse">${parafLines.map((x,i)=>`<tr><td style="padding:0 6px 0 0">${i+1}. ${x}</td><td style="padding:0">:</td></tr>`).join('')}</table></div>`:'';
   const paraf1Lines=(document.getElementById('parafList')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const paraf1Html=paraf1Lines.length?`<div style="margin-left:${document.getElementById('parafPosisi')?.value||0}%;font-size:${document.getElementById('parafUkuran')?.value||11}pt;text-align:left;margin-top:${document.getElementById('parafAtas')?.value||18}px">Paraf:<br><table style="border-collapse:collapse">${paraf1Lines.map((x,i)=>`<tr><td style="padding:0 6px 0 0">${i+1}. ${x}</td><td style="padding:0">:</td></tr>`).join('')}</table></div>`:'';
+  const tembLines=(document.getElementById('tembusanList')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const tembusanHtml=tembLines.length?`<div style="margin-left:${document.getElementById('tembusanPosisi')?.value||0}%;margin-top:${document.getElementById('tembusanAtas')?.value||36}px;text-align:left">Tembusan:<div style="height:14px"></div><table style="border-collapse:collapse">${tembLines.map((x,i)=>`<tr><td style="padding:0 18px 0 0;vertical-align:top">${i+1}.</td><td style="padding:0;${i===tembLines.length-1?'text-decoration:underline':''}">${x}${i===tembLines.length-1&&!x.endsWith('.')?'.':''}</td></tr>`).join('')}</table></div>`:'';
   const ttdBlockHtml = showTtd ? `
     <div class="ttd-box">
       <div class="keep-spaces">${tempat}, ${tanggalSpaced}</div>
@@ -933,7 +935,7 @@ function render() {
         <div class="ttd-space"></div>
         <div class="ttd-nama">${namaTtd}</div>
         <div>${pangkatTtd}</div>
-      </div>${paraf1Html}
+      </div>${paraf1Html}${tembusanHtml}
     ` : '';
 
     const nomorLampiranRaw = nomorRaw.replace(/^NOMOR:\s*/i, '');
@@ -1145,6 +1147,15 @@ function buildPayload() {
     jabatanTtd: document.getElementById('jabatanTtd').value,
     namaTtd: document.getElementById('namaTtd').value,
     pangkatTtd: document.getElementById('pangkatTtd').value,
+    judulJabatanTim: document.getElementById('judulJabatanTim')?.value || 'JABATAN DALAM TIM',
+    parafList: document.getElementById('parafList')?.value || '',
+    parafPosisi: document.getElementById('parafPosisi')?.value || '0',
+    parafAtas: document.getElementById('parafAtas')?.value || '18',
+    parafUkuran: document.getElementById('parafUkuran')?.value || '11',
+    parafList2: document.getElementById('parafList2')?.value || '',
+    parafPosisi2: document.getElementById('parafPosisi2')?.value || '0',
+    parafAtas2: document.getElementById('parafAtas2')?.value || '18',
+    parafUkuran2: document.getElementById('parafUkuran2')?.value || '11',
     state: stateWithoutHeavyLogo
   };
 }
@@ -1321,6 +1332,15 @@ function restoreHistory(idx) {
   document.getElementById('jabatanTtd').value = data.jabatanTtd || '';
   document.getElementById('namaTtd').value = data.namaTtd || '';
   document.getElementById('pangkatTtd').value = data.pangkatTtd || '';
+  if (document.getElementById('judulJabatanTim')) document.getElementById('judulJabatanTim').value = data.judulJabatanTim || 'JABATAN DALAM TIM';
+  if (document.getElementById('parafList')) document.getElementById('parafList').value = data.parafList || '';
+  if (document.getElementById('parafPosisi')) document.getElementById('parafPosisi').value = data.parafPosisi ?? '0';
+  if (document.getElementById('parafAtas')) document.getElementById('parafAtas').value = data.parafAtas ?? '18';
+  if (document.getElementById('parafUkuran')) document.getElementById('parafUkuran').value = data.parafUkuran ?? '11';
+  if (document.getElementById('parafList2')) document.getElementById('parafList2').value = data.parafList2 || '';
+  if (document.getElementById('parafPosisi2')) document.getElementById('parafPosisi2').value = data.parafPosisi2 ?? '0';
+  if (document.getElementById('parafAtas2')) document.getElementById('parafAtas2').value = data.parafAtas2 ?? '18';
+  if (document.getElementById('parafUkuran2')) document.getElementById('parafUkuran2').value = data.parafUkuran2 ?? '11';
 
   const previousLogo = state.logoSrc;
   state = data.state || state;
