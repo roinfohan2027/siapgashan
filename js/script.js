@@ -600,7 +600,7 @@ function newDocument() {
   document.getElementById('pertimbangan').value = 'bahwa dalam rangka ... perlu dikeluarkan Surat Perintah.';
   document.getElementById('tanggalSurat').value = '      Desember 2026';
   state.dasar = [''];
-  state.personel = [{ nama: '', pangkat: '', jabatan: '', jabatanTim: '' }];
+  state.personel = [{ nama: '', pangkat: '', jabatan: '', jabatanTim: '', keterangan: '' }];
   state.untuk = [
     'Seterimanya Surat Perintah ini disamping tugas dan jabatannya sehari-hari ditunjuk sebagai ...',
     'Melaksanakan perintah ini dengan saksama dan penuh rasa tanggung jawab.'
@@ -681,6 +681,7 @@ function renderEditors() {
       <textarea rows="2" placeholder="Pangkat/Gol & NRP/NIP" oninput="state.personel[${idx}].pangkat=this.value; render()">${p.pangkat}</textarea>
       <input type="text" list="masterJabatanList" placeholder="Jabatan Organik" value="${escapeAttr(p.jabatan)}" oninput="state.personel[${idx}].jabatan=this.value; render()" />
       <input type="text" list="masterJabatanList" placeholder="Jabatan dalam Tim / Panitia" value="${escapeAttr(p.jabatanTim)}" oninput="state.personel[${idx}].jabatanTim=this.value; render()" />
+      <input type="text" placeholder="Keterangan (opsional)" value="${escapeAttr(p.keterangan||'')}" oninput="state.personel[${idx}].keterangan=this.value; render()" />
     </div>
   `).join('');
 
@@ -710,10 +711,10 @@ function renderEditors() {
 
 function addDasar() { state.dasar.push(''); renderEditors(); render(); }
 function removeDasar(i) { state.dasar.splice(i, 1); renderEditors(); render(); }
-function addPersonel() { state.personel.push({ nama: '', pangkat: '', jabatan: '', jabatanTim: '' }); renderEditors(); render(); }
+function addPersonel() { state.personel.push({ nama: '', pangkat: '', jabatan: '', jabatanTim: '', keterangan: '' }); renderEditors(); render(); }
 function insertPersonelAt(index) {
   const safeIdx = Math.max(0, Math.min(state.personel.length, index));
-  state.personel.splice(safeIdx, 0, { nama: '', pangkat: '', jabatan: '', jabatanTim: '' });
+  state.personel.splice(safeIdx, 0, { nama: '', pangkat: '', jabatan: '', jabatanTim: '', keterangan: '' });
   renderEditors();
   render();
 }
@@ -733,6 +734,7 @@ function formatNextPersonPreview(item) {
 }
 
 function buildLampiranTableHtml(rowsWithIndex, lampModel) {
+  const ket = document.getElementById('showKeterangan') && document.getElementById('showKeterangan').checked;
   if (lampModel === 'panitia') {
     return `
       <table class="lampiran-table">
@@ -742,9 +744,9 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
             <th style="width:23%;">NAMA</th>
             <th style="width:21%;">PANGKAT/GOL<br>NRP/NIP</th>
             <th style="width:30%;">JABATAN</th>
-            <th style="width:20%;">JABATAN<br>DALAM TIM</th>
+            <th style="width:20%;">JABATAN<br>DALAM TIM</th>${ket?'<th style="width:18%;">KETERANGAN</th>':''}
           </tr>
-          <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+          <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td>${ket?'<td>6</td>':''}</tr>
         </thead>
         <tbody>
           ${rowsWithIndex.map(({ p, num }) => `
@@ -753,7 +755,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
               <td>${p.nama}</td>
               <td class="text-center col-pangkat">${formatMultiline(p.pangkat)}</td>
               <td class="text-justify">${p.jabatan}</td>
-              <td class="text-center">${p.jabatanTim}</td>
+              <td class="text-center">${p.jabatanTim}</td>${ket?`<td>${p.keterangan||''}</td>`:''}
             </tr>
           `).join('')}
         </tbody>
@@ -768,9 +770,9 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
           <th style="width:6%;">NO</th>
           <th style="width:27%;">NAMA</th>
           <th style="width:24%;">PANGKAT/GOL<br>NRP/NIP</th>
-          <th style="width:43%;">JABATAN</th>
+          <th style="width:43%;">JABATAN</th>${ket?'<th style="width:20%;">KETERANGAN</th>':''}
         </tr>
-        <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+        <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td>${ket?'<td>5</td>':''}</tr>
       </thead>
       <tbody>
         ${rowsWithIndex.map(({ p, num }) => `
@@ -778,7 +780,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
             <td class="text-center">${num}.</td>
             <td>${p.nama}</td>
             <td class="text-center col-pangkat">${formatMultiline(p.pangkat)}</td>
-            <td class="text-justify">${p.jabatan}</td>
+            <td class="text-justify">${p.jabatan}</td>${ket?`<td>${p.keterangan||''}</td>`:''}
           </tr>
         `).join('')}
       </tbody>
@@ -1128,6 +1130,7 @@ function buildPayload() {
     pertimbangan: document.getElementById('pertimbangan').value,
     personelMode: document.getElementById('personelMode').value,
     lampiranModel: document.getElementById('lampiranModel').value,
+      showKeterangan: document.getElementById('showKeterangan').checked,
     lampiranPejabat: document.getElementById('lampiranPejabat').value,
     judulLampiran: document.getElementById('judulLampiran').value,
     showTtd: document.getElementById('showTtd').checked,
@@ -1305,6 +1308,7 @@ function restoreHistory(idx) {
   document.getElementById('pertimbangan').value = data.pertimbangan || '';
   document.getElementById('personelMode').value = data.personelMode || 'lampiran';
   document.getElementById('lampiranModel').value = data.lampiranModel || 'panitia';
+  document.getElementById('showKeterangan').checked = !!data.showKeterangan;
   document.getElementById('lampiranPejabat').value = data.lampiranPejabat || 'Karo Infohan Setjen Kemhan';
   document.getElementById('judulLampiran').value = data.judulLampiran || '';
   document.getElementById('showTtd').checked = data.showTtd !== false;
