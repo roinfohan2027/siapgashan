@@ -1363,12 +1363,12 @@ async function openPegawaiPicker(targetIndex = null) {
 
   window._pegawaiCache = list;
   if (list.length === 0) {
-    container.innerHTML = '<p>Belum ada data pegawai. Tambahkan lewat form di atas atau isi tab Master_Pegawai di Google Sheets.</p>';
+    container.innerHTML = '<p>Belum ada data pegawai di Spreadsheet.</p><button type="button" class="btn btn-primary" onclick="seedPegawaiDariPersonel()">Ambil dari personel saat ini & simpan ke database</button>';
     return;
   }
 
   container.innerHTML = `
-    <table class="lampiran-table ${ket?'with-ket':''}">
+    <table class="lampiran-table">
       <thead><tr><th>Nama</th><th>Pangkat/Gol &amp; NRP/NIP</th><th>Jabatan</th><th>Aksi</th></tr></thead>
       <tbody>
         ${list.map((p, i) => `
@@ -1434,4 +1434,12 @@ function saveToWord(){
   const isi=document.getElementById('previewPanel').innerHTML;
   const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px}</style></head><body>'+isi+'</body></html>';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/msword'}));a.download='SPRIN-Siap-Gas-Han.doc';a.click();URL.revokeObjectURL(a.href);
+}
+
+async function seedPegawaiDariPersonel(){
+  const list=state.personel.filter(p=>p.nama).map(p=>({nama:p.nama,pangkat:p.pangkat,jabatan:p.jabatan}));
+  localStorage.setItem(PEGAWAI_LOCAL_KEY,JSON.stringify(list));
+  const gasUrl=getEffectiveGasUrl();
+  if(gasUrl){for(const p of list){try{await fetch(gasUrl,{method:'POST',body:JSON.stringify({action:'savePegawai',...p})});}catch(e){}}}
+  openPegawaiPicker(insertPegawaiAtIndex);
 }
