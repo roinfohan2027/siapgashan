@@ -472,3 +472,4 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .lampiran-table .col-pangkat{font-size:10pt;overflow-wrap:normal;word-break:normal}
 @media print{@page{margin:15mm}.paper{break-inside:auto !important;page-break-inside:auto !important;width:100% !important}}
 @media print{.paper{padding:0 !important;min-height:0 !important}.lampiran-table{width:100% !important}.preview-panel{width:100% !important}}
+@media print{@page{margin:10mm}}
