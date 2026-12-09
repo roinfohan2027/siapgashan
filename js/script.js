@@ -1195,7 +1195,7 @@ async function saveToSheets() {
 
   try {
     const res = await fetch(gasUrl, {
-      method: 'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      method: 'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
       body: JSON.stringify({
         action: 'saveSpt',
         id: docId,
@@ -1208,10 +1208,7 @@ async function saveToSheets() {
         payload: payload
       })
     });
-    const json = await res.json();
-    if (json.status === 'success') {
-      alert('Pekerjaan berhasil disimpan/diperbarui! ID: ' + (json.id || docId));
-    }
+    alert('Pekerjaan terkirim ke Google Sheet! ID: ' + docId);
   } catch (err) {
     alert('Tersimpan di riwayat lokal (ID: ' + docId + '), namun gagal mengirim ke Google Sheets. Periksa URL /exec & akses "Anyone".');
   }
