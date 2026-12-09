@@ -951,7 +951,7 @@ function render() {
 
     const pageMmH = paperSize === 'a4' ? 267 : 300;
     const firstBudgetPx = Math.round((pageMmH - 38) * 3.7795);
-    const contBudgetPx = Math.round((pageMmH - 20) * 3.7795);
+    const contBudgetPx = Math.round((pageMmH - 45) * 3.7795);
 
     const firstSplit = splitRowsByDirectDomBounds(allIndexed, lampModel, firstBudgetPx);
 
