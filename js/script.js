@@ -950,8 +950,8 @@ function render() {
     const allIndexed = state.personel.map((p, idx) => ({ p, num: idx + 1 }));
 
     const pageMmH = paperSize === 'a4' ? 267 : 300;
-    const firstBudgetPx = Math.round((pageMmH - 58) * 3.7795);
-    const contBudgetPx = Math.round((pageMmH - 34) * 3.7795);
+    const firstBudgetPx = Math.round((pageMmH - 38) * 3.7795);
+    const contBudgetPx = Math.round((pageMmH - 20) * 3.7795);
 
     const firstSplit = splitRowsByDirectDomBounds(allIndexed, lampModel, firstBudgetPx);
 
