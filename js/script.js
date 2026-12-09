@@ -305,7 +305,7 @@ function renderUsersTable() {
   const users = getUsersList();
 
   container.innerHTML = `
-    <table class="lampiran-table ${ket?'with-ket':''}">
+    <table class="lampiran-table ">
       <thead>
         <tr>
           <th style="width:6%;">NO</th>
@@ -737,7 +737,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
   const ket = document.getElementById('showKeterangan') && document.getElementById('showKeterangan').checked;
   if (lampModel === 'panitia') {
     return `
-      <table class="lampiran-table ${ket?'with-ket':''}">
+      <table class="lampiran-table ">
         <thead>
           <tr>
             <th style="width:6%;">NO</th>
@@ -764,7 +764,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
   }
 
   return `
-    <table class="lampiran-table ${ket?'with-ket':''}">
+    <table class="lampiran-table ">
       <thead>
         <tr>
           <th style="width:6%;">NO</th>
@@ -1038,7 +1038,7 @@ function renderJabatanList() {
     return;
   }
   container.innerHTML = `
-    <table class="lampiran-table ${ket?'with-ket':''}">
+    <table class="lampiran-table ">
       <thead>
         <tr>
           <th style="width:8%;">NO</th>
@@ -1291,7 +1291,7 @@ function deleteLocalJob(idx) {
 
 function restoreHistory(idx) {
   const row = window._historyCache[idx];
-  const data = typeof row.payload === 'string' ? JSON.parse(row.payload) : row.payload;
+  let data = typeof row.payload === 'string' ? JSON.parse(row.payload) : row.payload; if(typeof data==='string') data=JSON.parse(data); if(!data){alert('Data pekerjaan ini belum ada di Spreadsheet. Simpan lagi dari komputer pertama ya.');return;}
 
   currentEditingDocId = row.id || ('SPRIN-' + Date.now());
   updateEditingBanner();
