@@ -906,8 +906,8 @@ function render() {
       <div style="margin-top:4px;">${jabTtd}</div>
       <div class="ttd-space"></div>
       <div class="ttd-nama">${namaTtd}</div>
-      <div>${pangkatTtd}</div>${parafHtml}
-    </div>
+      <div>${pangkatTtd}</div>
+    </div>${parafHtml}
   ` : '';
 
   if (mode === 'lampiran') {
@@ -932,8 +932,8 @@ function render() {
         <div style="margin-top:6px;">${jabTtd}</div>
         <div class="ttd-space"></div>
         <div class="ttd-nama">${namaTtd}</div>
-        <div>${pangkatTtd}</div>${paraf1Html}
-      </div>
+        <div>${pangkatTtd}</div>
+      </div>${paraf1Html}
     ` : '';
 
     const nomorLampiranRaw = nomorRaw.replace(/^NOMOR:\s*/i, '');
@@ -1014,8 +1014,8 @@ function render() {
         <div style="margin-top:6px;">${jabTtd}</div>
         <div class="ttd-space"></div>
         <div class="ttd-nama">${namaTtd}</div>
-        <div>${pangkatTtd}</div>${paraf1Html}
-      </div>
+        <div>${pangkatTtd}</div>
+      </div>${paraf1Html}
     ` : '';
   }
 
