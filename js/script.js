@@ -896,8 +896,8 @@ function render() {
   const namaTtd = document.getElementById('namaTtd').value;
   const pangkatTtd = document.getElementById('pangkatTtd').value;
 
-  const parafLines=(document.getElementById('parafList2')?.value||document.getElementById('parafList')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
-  const parafHtml=parafLines.length?`<div style="margin-left:${document.getElementById('parafPosisi2')?.value||0}%;font-size:${document.getElementById('parafUkuran2')?.value||11}pt;text-align:left;margin-top:${document.getElementById('parafAtas2')?.value||18}px">Paraf:<br><table style="border-collapse:collapse">${parafLines.map((x,i)=>`<tr><td style="padding:0 6px 0 0">${i+1}. ${x}</td><td style="padding:0">:</td></tr>`).join('')}</table></div>`:'';
+  const parafLines=(document.getElementById('parafList2')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const parafHtml=parafLines.length?`<div style="margin-left:${document.getElementById('parafPosisi2')?.value||0}%;font-size:${document.getElementById('parafUkuran2')?.value||11}pt;text-align:left;margin-top:${document.getElementById('parafAtas2')?.value||18}px">Paraf:<br><table style="border-collapse:collapse">${parafLines.map((x,i)=>`<tr><td style="padding:0 6px 0 0">${i+1}. ${x}</td><td style="padding:0">:</td></tr>`).join('')}</table><div style="border-bottom:1px solid #000;width:${document.getElementById('tembusanGaris')?.value||100}%"></div></div>`:'';
   const paraf1Lines=(document.getElementById('parafList')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const paraf1Html=paraf1Lines.length?`<div style="margin-left:${document.getElementById('parafPosisi')?.value||0}%;font-size:${document.getElementById('parafUkuran')?.value||11}pt;text-align:left;margin-top:${document.getElementById('parafAtas')?.value||18}px">Paraf:<br><table style="border-collapse:collapse">${paraf1Lines.map((x,i)=>`<tr><td style="padding:0 6px 0 0">${i+1}. ${x}</td><td style="padding:0">:</td></tr>`).join('')}</table></div>`:'';
   const tembLines=(document.getElementById('tembusanList')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
@@ -1340,7 +1340,7 @@ function restoreHistory(idx) {
   if (document.getElementById('parafPosisi')) document.getElementById('parafPosisi').value = data.parafPosisi ?? '0';
   if (document.getElementById('parafAtas')) document.getElementById('parafAtas').value = data.parafAtas ?? '18';
   if (document.getElementById('parafUkuran')) document.getElementById('parafUkuran').value = data.parafUkuran ?? '11';
-  if (document.getElementById('parafList2')) document.getElementById('parafList2').value = data.parafList2 || '';
+  if (document.getElementById('parafList2')) document.getElementById('parafList2').value = data.parafList2 ?? data.parafList ?? '';
   if (document.getElementById('parafPosisi2')) document.getElementById('parafPosisi2').value = data.parafPosisi2 ?? '0';
   if (document.getElementById('parafAtas2')) document.getElementById('parafAtas2').value = data.parafAtas2 ?? '18';
   if (document.getElementById('parafUkuran2')) document.getElementById('parafUkuran2').value = data.parafUkuran2 ?? '11';
