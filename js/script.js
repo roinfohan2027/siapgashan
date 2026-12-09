@@ -1195,7 +1195,7 @@ async function saveToSheets() {
 
   try {
     const res = await fetch(gasUrl, {
-      method: 'POST',
+      method: 'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
       body: JSON.stringify({
         action: 'saveSpt',
         id: docId,
