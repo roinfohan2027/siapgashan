@@ -1017,7 +1017,7 @@ function render() {
         <div class="ttd-space"></div>
         <div class="ttd-nama">${namaTtd}</div>
         <div>${pangkatTtd}</div>
-      </div>${paraf1Html}
+      </div>${paraf1Html}${tembusanHtml}
     ` : '';
   }
 
@@ -1156,6 +1156,9 @@ function buildPayload() {
     parafPosisi2: document.getElementById('parafPosisi2')?.value || '0',
     parafAtas2: document.getElementById('parafAtas2')?.value || '18',
     parafUkuran2: document.getElementById('parafUkuran2')?.value || '11',
+    tembusanList: document.getElementById('tembusanList')?.value || '',
+    tembusanPosisi: document.getElementById('tembusanPosisi')?.value || '0',
+    tembusanAtas: document.getElementById('tembusanAtas')?.value || '36',
     state: stateWithoutHeavyLogo
   };
 }
@@ -1341,6 +1344,9 @@ function restoreHistory(idx) {
   if (document.getElementById('parafPosisi2')) document.getElementById('parafPosisi2').value = data.parafPosisi2 ?? '0';
   if (document.getElementById('parafAtas2')) document.getElementById('parafAtas2').value = data.parafAtas2 ?? '18';
   if (document.getElementById('parafUkuran2')) document.getElementById('parafUkuran2').value = data.parafUkuran2 ?? '11';
+  if (document.getElementById('tembusanList')) document.getElementById('tembusanList').value = data.tembusanList || '';
+  if (document.getElementById('tembusanPosisi')) document.getElementById('tembusanPosisi').value = data.tembusanPosisi ?? '0';
+  if (document.getElementById('tembusanAtas')) document.getElementById('tembusanAtas').value = data.tembusanAtas ?? '36';
 
   const previousLogo = state.logoSrc;
   state = data.state || state;
