@@ -467,3 +467,6 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .lampiran-table .col-num-row td{text-align:center !important;vertical-align:middle}
 .lampiran-table thead th{text-align:center !important;vertical-align:middle}
 .tabs{position:sticky;top:0;z-index:50;background:#fff;padding:8px 0;box-shadow:0 4px 12px rgba(69,10,10,.15)}
+.lampiran-table.with-ket th:nth-child(3){width:22% !important}
+.lampiran-table.with-ket th:nth-child(4){width:21% !important}
+.lampiran-table .col-pangkat{font-size:10pt;overflow-wrap:normal;word-break:normal}
