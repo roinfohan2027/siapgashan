@@ -496,3 +496,4 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .page-number-top{margin-top:-18px;margin-bottom:54px}
 .ttd-space{height:72px !important}
 @media print{.ttd-space{height:72px !important}}
+.page-number-top{margin-top:0;margin-bottom:54px}
