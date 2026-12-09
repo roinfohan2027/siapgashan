@@ -1149,10 +1149,12 @@ function buildPayload() {
     pangkatTtd: document.getElementById('pangkatTtd').value,
     judulJabatanTim: document.getElementById('judulJabatanTim')?.value || 'JABATAN DALAM TIM',
     parafList: document.getElementById('parafList')?.value || '',
+    parafHidden: !!document.getElementById('parafHidden')?.checked,
     parafPosisi: document.getElementById('parafPosisi')?.value || '0',
     parafAtas: document.getElementById('parafAtas')?.value || '18',
     parafUkuran: document.getElementById('parafUkuran')?.value || '11',
     parafList2: document.getElementById('parafList2')?.value || '',
+    parafHidden2: !!document.getElementById('parafHidden2')?.checked,
     parafPosisi2: document.getElementById('parafPosisi2')?.value || '0',
     parafAtas2: document.getElementById('parafAtas2')?.value || '18',
     parafUkuran2: document.getElementById('parafUkuran2')?.value || '11',
@@ -1337,10 +1339,12 @@ function restoreHistory(idx) {
   document.getElementById('pangkatTtd').value = data.pangkatTtd || '';
   if (document.getElementById('judulJabatanTim')) document.getElementById('judulJabatanTim').value = data.judulJabatanTim || 'JABATAN DALAM TIM';
   if (document.getElementById('parafList')) document.getElementById('parafList').value = data.parafList || '';
+  if (document.getElementById('parafHidden')) document.getElementById('parafHidden').checked = !!data.parafHidden;
   if (document.getElementById('parafPosisi')) document.getElementById('parafPosisi').value = data.parafPosisi ?? '0';
   if (document.getElementById('parafAtas')) document.getElementById('parafAtas').value = data.parafAtas ?? '18';
   if (document.getElementById('parafUkuran')) document.getElementById('parafUkuran').value = data.parafUkuran ?? '11';
   if (document.getElementById('parafList2')) document.getElementById('parafList2').value = data.parafList2 ?? data.parafList ?? '';
+  if (document.getElementById('parafHidden2')) document.getElementById('parafHidden2').checked = !!data.parafHidden2;
   if (document.getElementById('parafPosisi2')) document.getElementById('parafPosisi2').value = data.parafPosisi2 ?? '0';
   if (document.getElementById('parafAtas2')) document.getElementById('parafAtas2').value = data.parafAtas2 ?? '18';
   if (document.getElementById('parafUkuran2')) document.getElementById('parafUkuran2').value = data.parafUkuran2 ?? '11';
