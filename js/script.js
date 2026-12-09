@@ -744,7 +744,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
             <th style="width:23%;">NAMA</th>
             <th style="width:21%;">PANGKAT/GOL<br>NRP/NIP</th>
             <th style="width:30%;">JABATAN</th>
-            <th style="width:20%;">${(document.getElementById('judulJabatanTim')||{}).value||'JABATAN DALAM TIM'}</th>${ket?'<th class="col-keterangan">KETERANGAN</th>':''}
+            <th style="width:20%;">${(document.getElementById('judulJabatanTim')||{}).value||'JABATAN DALAM TIM'}</th>${ket?'<th class="col-keterangan">KET</th>':''}
           </tr>
           <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td>${ket?'<td>6</td>':''}</tr>
         </thead>
@@ -770,7 +770,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
           <th style="width:6%;">NO</th>
           <th style="width:27%;">NAMA</th>
           <th style="width:24%;">PANGKAT/GOL<br>NRP/NIP</th>
-          <th style="width:43%;">JABATAN</th>${ket?'<th class="col-keterangan">KETERANGAN</th>':''}
+          <th style="width:43%;">JABATAN</th>${ket?'<th class="col-keterangan">KET</th>':''}
         </tr>
         <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td>${ket?'<td>5</td>':''}</tr>
       </thead>
