@@ -935,7 +935,7 @@ function render() {
         <div class="ttd-space"></div>
         <div class="ttd-nama">${namaTtd}</div>
         <div>${pangkatTtd}</div>
-      </div><div>${tembusanHtml}${paraf1Html}</div>
+      </div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px">${tembusanHtml}${paraf1Html}</div>
     ` : '';
 
     const nomorLampiranRaw = nomorRaw.replace(/^NOMOR:\s*/i, '');
@@ -1017,7 +1017,7 @@ function render() {
         <div class="ttd-space"></div>
         <div class="ttd-nama">${namaTtd}</div>
         <div>${pangkatTtd}</div>
-      </div><div>${tembusanHtml}${paraf1Html}</div>
+      </div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px">${tembusanHtml}${paraf1Html}</div>
     ` : '';
   }
 
