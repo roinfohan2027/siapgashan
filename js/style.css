@@ -438,3 +438,8 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
   .lampiran-table { page-break-inside: auto; break-inside: auto; }
   .lampiran-table tr { page-break-inside: avoid; break-inside: avoid; }
 }
+
+/* kilau-mengkilat merah marun */
+.login-screen{background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.35) 45%,transparent 62%),linear-gradient(135deg,#450a0a,#7f1d1d 55%,#b91c1c)}
+.topbar{background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.4) 45%,transparent 62%),linear-gradient(120deg,#450a0a,#7f1d1d 55%,#991b1b) !important;color:#fff}
+.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 5px 14px rgba(69,10,10,.3)}
