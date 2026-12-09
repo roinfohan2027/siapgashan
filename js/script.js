@@ -1167,6 +1167,7 @@ function upsertLocalJob(jobEntry) {
   }
 }
 
+function saveAsNew(){currentEditingDocId=null;updateEditingBanner();saveToSheets();}
 async function saveToSheets() {
   const payload = buildPayload();
   const docId = currentEditingDocId || ('SPRIN-' + Date.now());
