@@ -740,11 +740,11 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
       <table class="lampiran-table ">
         <thead>
           <tr>
-            <th style="width:${ket?5:6}%;">NO</th>
-            <th style="width:${ket?19:23}%;">NAMA</th>
-            <th style="width:${ket?20:21}%;">PANGKAT/GOL<br>NRP/NIP</th>
-            <th style="width:${ket?23:30}%;">JABATAN</th>
-            <th style="width:${ket?18:20}%;">${(document.getElementById('judulJabatanTim')||{}).value||'JABATAN DALAM TIM'}</th>${ket?'<th class="col-keterangan" style="width:15%;">KET</th>':''}
+            <th style="width:5%;">NO</th>
+            <th style="width:${ket?17:20}%;">NAMA</th>
+            <th style="width:26%;">PANGKAT/GOL<br>NRP/NIP</th>
+            <th style="width:${ket?21:29}%;">JABATAN</th>
+            <th style="width:${ket?17:20}%;">${(document.getElementById('judulJabatanTim')||{}).value||'JABATAN DALAM TIM'}</th>${ket?'<th class="col-keterangan" style="width:14%;">KET</th>':''}
           </tr>
           <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td>${ket?'<td>6</td>':''}</tr>
         </thead>
@@ -754,7 +754,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
               <td class="text-center">${num}.</td>
               <td>${p.nama}</td>
               <td class="text-center col-pangkat">${formatMultiline(p.pangkat)}</td>
-              <td class="text-justify">${p.jabatan}</td>
+              <td class="col-jabatan">${p.jabatan}</td>
               <td class="text-center">${p.jabatanTim}</td>${ket?`<td class="col-keterangan">${p.keterangan||''}</td>`:''}
             </tr>
           `).join('')}
@@ -767,10 +767,10 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
     <table class="lampiran-table ">
       <thead>
         <tr>
-          <th style="width:${ket?5:6}%;">NO</th>
-          <th style="width:27%;">NAMA</th>
-          <th style="width:24%;">PANGKAT/GOL<br>NRP/NIP</th>
-          <th style="width:43%;">JABATAN</th>${ket?'<th class="col-keterangan" style="width:15%;">KET</th>':''}
+          <th style="width:5%;">NO</th>
+          <th style="width:${ket?20:24}%;">NAMA</th>
+          <th style="width:26%;">PANGKAT/GOL<br>NRP/NIP</th>
+          <th style="width:${ket?34:45}%;">JABATAN</th>${ket?'<th class="col-keterangan" style="width:15%;">KET</th>':''}
         </tr>
         <tr class="col-num-row"><td>1</td><td>2</td><td>3</td><td>4</td>${ket?'<td>5</td>':''}</tr>
       </thead>
@@ -780,7 +780,7 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
             <td class="text-center">${num}.</td>
             <td>${p.nama}</td>
             <td class="text-center col-pangkat">${formatMultiline(p.pangkat)}</td>
-            <td class="text-justify">${p.jabatan}</td>${ket?`<td class="col-keterangan">${p.keterangan||''}</td>`:''}
+            <td class="col-jabatan">${p.jabatan}</td>${ket?`<td class="col-keterangan">${p.keterangan||''}</td>`:''}
           </tr>
         `).join('')}
       </tbody>
@@ -854,13 +854,18 @@ function splitRowsByDirectDomBounds(rowsWithIndex, lampModel, bottomReservePx, p
 function rebalanceLastChunkForTtd(chunks, lampModel, budgetPx, ttdReservePx, paperSize) {
   if (!chunks.length || !ttdReservePx) return chunks;
   const limit = budgetPx - ttdReservePx;
-  let last = chunks[chunks.length - 1];
-  if (measureRowsHeightPx(last, lampModel, paperSize) <= limit) return chunks;
-  const moved = [];
-  while (last.length > 1 && measureRowsHeightPx(last, lampModel, paperSize) > limit) {
-    moved.unshift(last.pop());
+  // Ulangi sampai halaman terakhir muat bersama tanda tangan:
+  // baris yang tidak muat utuh pindah ke halaman berikutnya.
+  for (let guard = 0; guard < 20; guard++) {
+    const last = chunks[chunks.length - 1];
+    if (last.length <= 1 || measureRowsHeightPx(last, lampModel, paperSize) <= limit) break;
+    const moved = [];
+    while (last.length > 1 && measureRowsHeightPx(last, lampModel, paperSize) > limit) {
+      moved.unshift(last.pop());
+    }
+    if (!moved.length) break;
+    chunks.push(moved);
   }
-  if (moved.length) chunks.push(moved);
   return chunks;
 }
 

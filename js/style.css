@@ -518,3 +518,20 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
   .lampiran-table{margin:0 !important}
   .penyambung-note{height:0 !important;overflow:visible !important}
 }
+
+/* 2026-12-10: NIP 18 digit muat satu baris pada 12pt (kolom PANGKAT/GOL
+   NRP/NIP dilebarkan jadi 26%, huruf tidak dikecilkan), JABATAN rata kiri,
+   dan baris yang tidak muat utuh pindah ke halaman berikutnya. */
+.lampiran-table th,.lampiran-table td{padding:3px 4px;line-height:1.25}
+.lampiran-table td.col-pangkat{font-size:12pt !important;white-space:normal;overflow-wrap:normal;word-break:normal;padding-left:2px !important;padding-right:2px !important}
+.lampiran-table td.col-jabatan{text-align:left !important}
+.lampiran-table tr{break-inside:avoid;page-break-inside:avoid}
+.lampiran-table thead{display:table-header-group}
+.measure-host .lampiran-table th,.measure-host .lampiran-table td{padding:3px 4px;line-height:1.25}
+@media print{
+  .paper{break-inside:auto !important;page-break-inside:auto !important}
+  .lampiran-table tr{break-inside:avoid !important;page-break-inside:avoid !important}
+  .lampiran-table thead{display:table-header-group}
+  .lampiran-table td.col-jabatan{text-align:left !important}
+  .lampiran-table td.col-pangkat{font-size:12pt !important;overflow-wrap:normal;word-break:normal}
+}
