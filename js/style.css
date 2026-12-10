@@ -502,3 +502,4 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .lampiran-table{width:100%;table-layout:fixed}
 .lampiran-table th,.lampiran-table td,.lampiran-table .col-pangkat{font-size:12pt !important;overflow-wrap:break-word;word-break:break-word}
 @media print{.lampiran-table th,.lampiran-table td,.lampiran-table .col-pangkat{font-size:12pt !important}}
+@media print{.lampiran-table{margin-bottom:0 !important}.paper{margin-bottom:0 !important}}
