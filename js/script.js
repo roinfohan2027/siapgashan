@@ -910,6 +910,14 @@ function render() {
   const nomorRaw = document.getElementById('nomorSurat').value;
   document.getElementById('prevJudul').textContent = judul;
   document.getElementById('prevNomor').textContent = preserveExactSpaces(nomorRaw);
+  // Geser Logo+KOP, judul, dan nomor masing-masing pakai transform:
+  // posisi visual berubah tanpa menggeser layout/halaman lain.
+  const geser = (el, xId, yId) => {
+    if (el) el.style.transform = `translate(${document.getElementById(xId)?.value || 0}px,${document.getElementById(yId)?.value || 0}px)`;
+  };
+  geser(kopBox, 'kopGeserX', 'kopGeserY');
+  geser(document.getElementById('prevJudul'), 'judulGeserX', 'judulGeserY');
+  geser(document.getElementById('prevNomor'), 'nomorGeserX', 'nomorGeserY');
 
   document.getElementById('prevPertimbangan').innerText = document.getElementById('pertimbangan').value;
   const prevDasar = document.getElementById('prevDasar');
@@ -1190,6 +1198,12 @@ function buildPayload() {
     kopAlign: document.getElementById('kopAlign').value,
     logoHeight: document.getElementById('logoHeight').value,
     kopFontSize: document.getElementById('kopFontSize').value,
+    kopGeserX: document.getElementById('kopGeserX')?.value || '0',
+    kopGeserY: document.getElementById('kopGeserY')?.value || '0',
+    judulGeserX: document.getElementById('judulGeserX')?.value || '0',
+    judulGeserY: document.getElementById('judulGeserY')?.value || '0',
+    nomorGeserX: document.getElementById('nomorGeserX')?.value || '0',
+    nomorGeserY: document.getElementById('nomorGeserY')?.value || '0',
     judulSurat: document.getElementById('judulSurat').value,
     nomorSurat: document.getElementById('nomorSurat').value,
     pertimbangan: document.getElementById('pertimbangan').value,
@@ -1401,6 +1415,9 @@ function restoreHistory(idx) {
   document.getElementById('kopAlign').value = data.kopAlign || 'tepi';
   if (data.logoHeight) document.getElementById('logoHeight').value = data.logoHeight;
   if (data.kopFontSize) document.getElementById('kopFontSize').value = data.kopFontSize;
+  for (const id of ['kopGeserX','kopGeserY','judulGeserX','judulGeserY','nomorGeserX','nomorGeserY']) {
+    if (document.getElementById(id)) document.getElementById(id).value = data[id] ?? '0';
+  }
   document.getElementById('judulSurat').value = data.judulSurat || '';
   document.getElementById('nomorSurat').value = data.nomorSurat || '';
   document.getElementById('pertimbangan').value = data.pertimbangan || '';
