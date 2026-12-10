@@ -798,16 +798,63 @@ function lampiranMetaControlLetter(letter) {
   return LAMPIRAN_META_LETTERS.includes(letter) ? letter : 'F';
 }
 
+function lampiranMetaShown(letter = 'A') {
+  const L = lampiranMetaControlLetter(letter);
+  return document.getElementById('lampiranMetaShow' + L)?.checked !== false;
+}
+
 function lampiranMetaStyle(letter = 'A') {
   const L = lampiranMetaControlLetter(letter);
-  const show = document.getElementById('lampiranMetaShow' + L)?.checked !== false;
+  const show = lampiranMetaShown(letter);
   const x = document.getElementById('lampiranMetaPosisi' + L)?.value || 0;
   const y = document.getElementById('lampiranMetaAtas' + L)?.value || 0;
   return `transform:translate(${x}px,${y}px);${show ? '' : 'visibility:hidden;'}`;
 }
 
+function lampiranMetaAutoText(pejabat, nomor, tanggal, letter) {
+  return `Lampiran ${letter} Surat Perintah ${pejabat}\nNomor : ${nomor}\nTanggal : ${tanggal}`;
+}
+
+// Kolom Tulisan Lampiran A-F: isi awalnya otomatis mengikuti pejabat,
+// Nomor, dan Tanggal. Begitu Bang Best mengeditnya, tulisan halaman itu
+// jadi manual dan tidak ditimpa lagi; hapus semua isinya untuk kembali
+// otomatis. Halaman sesudah F memakai tulisan/pengaturan F.
+function syncLampiranMetaText(pejabat, nomor, tanggal) {
+  for (const L of LAMPIRAN_META_LETTERS) {
+    const el = document.getElementById('lampiranMetaText' + L);
+    if (!el) continue;
+    if (el.dataset.manual === '1' && el.value.trim()) continue;
+    el.dataset.manual = '';
+    el.value = lampiranMetaAutoText(pejabat, nomor, tanggal, L);
+  }
+}
+
+function lampiranMetaInnerHtml(pejabat, nomor, tanggal, letter) {
+  const L = lampiranMetaControlLetter(letter);
+  const el = document.getElementById('lampiranMetaText' + L);
+  if (el && el.dataset.manual === '1' && el.value.trim()) {
+    const escaped = el.value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `<div class="lampiran-meta" style="white-space:pre-wrap">${escaped}</div>`;
+  }
+  return `<div class="lampiran-meta"><div class="lampiran-satu-baris">Lampiran ${letter} Surat Perintah ${pejabat}</div><table class="lampiran-meta-table"><tr><td>Nomor</td><td>:</td><td class="keep-spaces">${preserveExactSpaces(nomor)}</td></tr><tr><td>Tanggal</td><td>:</td><td class="keep-spaces">${preserveExactSpaces(tanggal)}</td></tr></table></div>`;
+}
+
 function lampiranMetaHtml(pejabat, nomor, tanggal, letter = 'B') {
-  return `<div class="lampiran-header lampiran-meta-block" style="${lampiranMetaStyle(letter)}"><div class="lampiran-meta"><div class="lampiran-satu-baris">Lampiran ${letter} Surat Perintah ${pejabat}</div><table class="lampiran-meta-table"><tr><td>Nomor</td><td>:</td><td class="keep-spaces">${nomor}</td></tr><tr><td>Tanggal</td><td>:</td><td class="keep-spaces">${tanggal}</td></tr></table></div></div>`;
+  return `<div class="lampiran-header lampiran-meta-block" style="${lampiranMetaStyle(letter)}">${lampiranMetaInnerHtml(pejabat, nomor, tanggal, letter)}</div>`;
+}
+
+// Nomor halaman lampiran lanjutan: otomatis hilang bila Lampiran halaman
+// itu tampil, otomatis tampil bila Lampiran disembunyikan. Bila kontrol
+// manual diaktifkan, centang Tampilkan Nomor Halaman yang menentukan.
+// Sembunyi pakai visibility + geser pakai transform: tabel/halaman diam.
+function pageNumberStyle(letter = 'B') {
+  const manual = !!document.getElementById('nomorHalamanManual')?.checked;
+  const show = manual
+    ? document.getElementById('nomorHalamanShow')?.checked !== false
+    : !lampiranMetaShown(letter);
+  const x = document.getElementById('nomorHalamanPosisi')?.value || 0;
+  const y = document.getElementById('nomorHalamanAtas')?.value || 0;
+  return `transform:translate(${x}px,${y}px);${show ? '' : 'visibility:hidden;'}`;
 }
 
 function collectLampiranMeta() {
@@ -816,7 +863,13 @@ function collectLampiranMeta() {
     out['lampiranMetaShow' + L] = document.getElementById('lampiranMetaShow' + L)?.checked !== false;
     out['lampiranMetaPosisi' + L] = document.getElementById('lampiranMetaPosisi' + L)?.value || '0';
     out['lampiranMetaAtas' + L] = document.getElementById('lampiranMetaAtas' + L)?.value || '0';
+    out['lampiranMetaText' + L] = document.getElementById('lampiranMetaText' + L)?.value || '';
+    out['lampiranMetaTextManual' + L] = document.getElementById('lampiranMetaText' + L)?.dataset.manual === '1';
   }
+  out.nomorHalamanManual = !!document.getElementById('nomorHalamanManual')?.checked;
+  out.nomorHalamanShow = document.getElementById('nomorHalamanShow')?.checked !== false;
+  out.nomorHalamanPosisi = document.getElementById('nomorHalamanPosisi')?.value || '0';
+  out.nomorHalamanAtas = document.getElementById('nomorHalamanAtas')?.value || '0';
   return out;
 }
 
@@ -830,7 +883,16 @@ function restoreLampiranMeta(data) {
     if (showEl) showEl.checked = (data['lampiranMetaShow' + L] ?? data.lampiranMetaShow) !== false;
     if (posisiEl) posisiEl.value = data['lampiranMetaPosisi' + L] ?? data.lampiranMetaPosisi ?? '0';
     if (atasEl) atasEl.value = data['lampiranMetaAtas' + L] ?? data.lampiranMetaAtas ?? '0';
+    const textEl = document.getElementById('lampiranMetaText' + L);
+    if (textEl) {
+      textEl.value = data['lampiranMetaText' + L] || '';
+      textEl.dataset.manual = data['lampiranMetaTextManual' + L] ? '1' : '';
+    }
   }
+  if (document.getElementById('nomorHalamanManual')) document.getElementById('nomorHalamanManual').checked = !!data.nomorHalamanManual;
+  if (document.getElementById('nomorHalamanShow')) document.getElementById('nomorHalamanShow').checked = data.nomorHalamanShow !== false;
+  if (document.getElementById('nomorHalamanPosisi')) document.getElementById('nomorHalamanPosisi').value = data.nomorHalamanPosisi ?? '0';
+  if (document.getElementById('nomorHalamanAtas')) document.getElementById('nomorHalamanAtas').value = data.nomorHalamanAtas ?? '0';
 }
 
 function penyambungHtml(n) {
@@ -1026,9 +1088,7 @@ function render() {
     ` : '';
 
     const nomorLampiranRaw = nomorRaw.replace(/^NOMOR:\s*/i, '');
-    document.getElementById('lampPejabat').textContent = document.getElementById('lampiranPejabat').value;
-    document.getElementById('lampNomor').textContent = preserveExactSpaces(nomorLampiranRaw);
-    document.getElementById('lampTanggal').textContent = tanggalSpaced;
+    syncLampiranMetaText(document.getElementById('lampiranPejabat').value, nomorLampiranRaw, tanggalRaw);
     document.getElementById('prevJudulLampiran').innerHTML = formatMultiline(
       document.getElementById('judulLampiran').value
     );
@@ -1037,7 +1097,10 @@ function render() {
     const allIndexed = state.personel.map((p, idx) => ({ p, num: idx + 1 }));
 
     const lampHeader = document.getElementById('lampiranHeader');
-    if (lampHeader) lampHeader.setAttribute('style', lampiranMetaStyle('A'));
+    if (lampHeader) {
+      lampHeader.setAttribute('style', lampiranMetaStyle('A'));
+      lampHeader.innerHTML = lampiranMetaInnerHtml(document.getElementById('lampiranPejabat').value, nomorLampiranRaw, tanggalRaw, 'A');
+    }
 
     // Tinggi cetak: kertas dikurangi margin @page 15mm atas+bawah (margin pas, tidak diubah).
     // Anggaran = ruang baris tabel (tbody) saja; blok lampiran, judul,
@@ -1083,8 +1146,8 @@ function render() {
 
         return `
           <div class="paper ${paperSize}">
-            <div class="page-number-top">${lampPageNum}</div>
-            ${lampiranMetaHtml(document.getElementById('lampiranPejabat').value, preserveExactSpaces(nomorLampiranRaw), tanggalSpaced, String.fromCharCode(66 + idx))}
+            <div class="page-number-top" style="${pageNumberStyle(String.fromCharCode(66 + idx))}">${lampPageNum}</div>
+            ${lampiranMetaHtml(document.getElementById('lampiranPejabat').value, nomorLampiranRaw, tanggalRaw, String.fromCharCode(66 + idx))}
             ${buildLampiranTableHtml(chunk, lampModel)}
             <div class="ttd-wrapper">${isLast ? ttdBlockHtml : ''}</div>${penyambungHtml(idx+2)}
             
