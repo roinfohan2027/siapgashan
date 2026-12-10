@@ -1105,6 +1105,12 @@ function render() {
     const lampModel = document.getElementById('lampiranModel').value;
     const allIndexed = state.personel.map((p, idx) => ({ p, num: idx + 1 }));
 
+    // Penomoran lampiran berurutan: Lampiran A = 1, B = 2, C = 3, dst.
+    // Nomor angka hidden bila Lampiran halaman itu diceklis, kecuali
+    // kontrol manual nomor halaman diaktifkan. Nomor 1 melayang (tinggi 0)
+    // agar tidak menggeser tabel/halaman.
+    const lampPageNumber1 = document.getElementById('lampiranPageNumber1');
+    if (lampPageNumber1) lampPageNumber1.style.cssText = 'height:0;margin:0;overflow:visible;' + pageNumberStyle('A');
     const lampHeader = document.getElementById('lampiranHeader');
     if (lampHeader) {
       lampHeader.setAttribute('style', lampiranMetaStyle('A'));
