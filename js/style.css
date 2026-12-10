@@ -507,9 +507,6 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 @media print{.lampiran-table.with-ket{margin-bottom:0 !important}}
 @media print{.paper{page-break-after:auto !important;margin:0 !important;padding:0 !important;min-height:0 !important;height:auto !important}}
 
-/* Blok Lampiran/Nomor/Tanggal tiap halaman lampiran: digeser pakai transform,
-   sembunyi pakai visibility, jadi tidak menggeser tabel/halaman. */
-.lampiran-meta-block{margin-bottom:8px}
 .measure-host .lampiran-table th,.measure-host .lampiran-table td{padding:2px 4px;line-height:1.15}
 /* Penyambung halaman melayang di atas ruang sesudah tabel (tinggi 0):
    tidak mendorong tabel, tidak menambah ruang kosong, tidak memicu halaman baru. */
