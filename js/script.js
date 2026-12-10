@@ -788,20 +788,55 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
   `;
 }
 
-function splitRowsByDirectDomBounds(rowsWithIndex, lampModel, bottomReservePx) {
-  if (rowsWithIndex.length === 0) return [];
+function lampiranMetaStyle() {
+  const show = document.getElementById('lampiranMetaShow')?.checked !== false;
+  const x = document.getElementById('lampiranMetaPosisi')?.value || 0;
+  const y = document.getElementById('lampiranMetaAtas')?.value || 0;
+  return `transform:translate(${x}px,${y}px);${show ? '' : 'visibility:hidden;'}`;
+}
 
+function lampiranMetaHtml(pejabat, nomor, tanggal) {
+  return `<div class="lampiran-header lampiran-meta-block" style="${lampiranMetaStyle()}"><div class="lampiran-meta"><div class="lampiran-satu-baris">Lampiran Surat Perintah ${pejabat}</div><table class="lampiran-meta-table"><tr><td>Nomor</td><td>:</td><td class="keep-spaces">${nomor}</td></tr><tr><td>Tanggal</td><td>:</td><td class="keep-spaces">${tanggal}</td></tr></table></div></div>`;
+}
+
+function penyambungHtml(n) {
+  const text = document.getElementById('penyambung' + n)?.value || '';
+  if (!text.trim()) return '';
+  const pos = document.getElementById('penyambungPosisi' + n)?.value || 65;
+  const atas = document.getElementById('penyambungAtas' + n)?.value || 0;
+  return `<div class="penyambung-note" style="margin-left:${pos}%;transform:translateY(${atas}px)">${text.replace(/\n/g, '<br>')}</div>`;
+}
+
+function measureHost(rowsWithIndex, lampModel, paperSize) {
   const host = document.createElement('div');
+  host.className = 'measure-host';
   host.style.position = 'fixed';
   host.style.left = '-99999px';
   host.style.top = '0';
-  host.style.width = '177mm';
+  host.style.width = paperSize === 'a4' ? '172mm' : '177mm';
   host.style.fontFamily = 'Arial, Helvetica, sans-serif';
-  host.style.fontSize = '11pt';
-  host.style.lineHeight = '1.35';
+  host.style.fontSize = '12pt';
+  host.style.lineHeight = '1.25';
   host.innerHTML = buildLampiranTableHtml(rowsWithIndex, lampModel);
   document.body.appendChild(host);
+  return host;
+}
 
+function measureRowsHeightPx(rowsWithIndex, lampModel, paperSize) {
+  if (!rowsWithIndex.length) return 0;
+  const host = measureHost(rowsWithIndex, lampModel, paperSize);
+  const trList = host.querySelectorAll('tbody tr');
+  const h = trList.length
+    ? trList[trList.length - 1].getBoundingClientRect().bottom - trList[0].getBoundingClientRect().top
+    : 0;
+  document.body.removeChild(host);
+  return h;
+}
+
+function splitRowsByDirectDomBounds(rowsWithIndex, lampModel, bottomReservePx, paperSize) {
+  if (rowsWithIndex.length === 0) return [];
+
+  const host = measureHost(rowsWithIndex, lampModel, paperSize);
   const trList = Array.from(host.querySelectorAll('tbody tr'));
   const chunks = [];
   let startIdx = 0;
@@ -821,12 +856,22 @@ function splitRowsByDirectDomBounds(rowsWithIndex, lampModel, bottomReservePx) {
   }
 
   document.body.removeChild(host);
+  return chunks;
+}
 
-  if (chunks.length > 1 && chunks[chunks.length - 1].length === 1) {
-    const lone = chunks.pop()[0];
-    chunks[chunks.length - 1].push(lone);
+// Halaman terakhir lampiran juga memuat blok tanda tangan: bila tabelnya
+// terlalu penuh, pindahkan baris terakhir ke halaman baru agar tanda tangan
+// tidak terdorong sendirian dan tidak ada baris yatim yang meluber.
+function rebalanceLastChunkForTtd(chunks, lampModel, budgetPx, ttdReservePx, paperSize) {
+  if (!chunks.length || !ttdReservePx) return chunks;
+  const limit = budgetPx - ttdReservePx;
+  let last = chunks[chunks.length - 1];
+  if (measureRowsHeightPx(last, lampModel, paperSize) <= limit) return chunks;
+  const moved = [];
+  while (last.length > 1 && measureRowsHeightPx(last, lampModel, paperSize) > limit) {
+    moved.unshift(last.pop());
   }
-
+  if (moved.length) chunks.push(moved);
   return chunks;
 }
 
@@ -917,7 +962,7 @@ function render() {
     page2.style.display = 'block';
     lampContContainer.innerHTML = '';
     lampContContainer.style.display = 'none';
-    if (prevNextNote1) prevNextNote1.innerHTML = `<div style="margin-left:${document.getElementById('penyambungPosisi1')?.value||65}%;margin-top:${document.getElementById('penyambungAtas1')?.value||0}px;text-align:left">${(document.getElementById('penyambung1')?.value||'').replace(/\n/g,'<br>')}</div>`;
+    if (prevNextNote1) prevNextNote1.innerHTML = penyambungHtml(1);
 
     prevKepada.innerHTML = `
       <table class="kurung-table">
@@ -949,11 +994,22 @@ function render() {
     const lampModel = document.getElementById('lampiranModel').value;
     const allIndexed = state.personel.map((p, idx) => ({ p, num: idx + 1 }));
 
-    const pageMmH = paperSize === 'a4' ? 267 : 300;
-    const firstBudgetPx = Math.round((pageMmH - 58) * 3.7795);
-    const contBudgetPx = Math.round((pageMmH - 78) * 3.7795);
+    const lampHeader = document.getElementById('lampiranHeader');
+    if (lampHeader) lampHeader.setAttribute('style', lampiranMetaStyle());
 
-    const firstSplit = splitRowsByDirectDomBounds(allIndexed, lampModel, firstBudgetPx);
+    // Tinggi cetak: kertas dikurangi margin @page 15mm atas+bawah (margin pas, tidak diubah).
+    // Anggaran = ruang baris tabel (tbody) saja; blok lampiran, judul,
+    // nomor halaman, dan kepala tabel sudah dikurangkan di angka pengurang.
+    const printableMmH = paperSize === 'a4' ? 267 : 300;
+    const firstBudgetPx = Math.round((printableMmH - 58) * 3.7795);
+    const contBudgetPx = Math.round((printableMmH - 48) * 3.7795);
+    const ttdReservePx = showTtd ? 190 : 0;
+
+    let firstSplit = splitRowsByDirectDomBounds(allIndexed, lampModel, firstBudgetPx, paperSize);
+    if (firstSplit.length <= 1 && ttdReservePx &&
+        measureRowsHeightPx(allIndexed, lampModel, paperSize) > firstBudgetPx - ttdReservePx) {
+      firstSplit = splitRowsByDirectDomBounds(allIndexed, lampModel, firstBudgetPx - ttdReservePx, paperSize);
+    }
 
     if (firstSplit.length <= 1) {
       lampMainFlow.innerHTML = buildLampiranTableHtml(allIndexed, lampModel);
@@ -965,11 +1021,11 @@ function render() {
       lampMainFlow.innerHTML = buildLampiranTableHtml(firstPageRows, lampModel);
       document.getElementById('prevTtd2').innerHTML = '';
 
-      const contChunks = splitRowsByDirectDomBounds(remainingRows, lampModel, contBudgetPx);
+      const contChunks = rebalanceLastChunkForTtd(splitRowsByDirectDomBounds(remainingRows, lampModel, contBudgetPx, paperSize), lampModel, contBudgetPx, ttdReservePx, paperSize);
 
       if (prevNextNote1 && contChunks[0] && contChunks[0][0]) {
         const note1 = formatNextPersonPreview(contChunks[0][0]);
-        prevNextNote1.innerHTML = `<div style="margin-left:${document.getElementById('penyambungPosisi1')?.value||65}%;margin-top:${document.getElementById('penyambungAtas1')?.value||0}px;text-align:left">${(document.getElementById('penyambung1')?.value||'').replace(/\n/g,'<br>')}</div>`;
+        prevNextNote1.innerHTML = penyambungHtml(1);
       }
 
       lampContContainer.style.display = 'block';
@@ -986,8 +1042,9 @@ function render() {
         return `
           <div class="paper ${paperSize}">
             <div class="page-number-top">${lampPageNum}</div>
+            ${lampiranMetaHtml(document.getElementById('lampiranPejabat').value, preserveExactSpaces(nomorLampiranRaw), tanggalSpaced)}
             ${buildLampiranTableHtml(chunk, lampModel)}
-            <div class="ttd-wrapper">${isLast ? ttdBlockHtml : ''}</div><div style="margin-left:${document.getElementById('penyambungPosisi'+(idx+2))?.value||65}%;margin-top:${document.getElementById('penyambungAtas'+(idx+2))?.value||0}px;text-align:left">${(document.getElementById('penyambung'+(idx+2))?.value||'').replace(/\n/g,'<br>')}</div>
+            <div class="ttd-wrapper">${isLast ? ttdBlockHtml : ''}</div>${penyambungHtml(idx+2)}
             
           </div>
         `;
@@ -998,7 +1055,7 @@ function render() {
     page2.style.display = 'none';
     lampContContainer.style.display = 'none';
     lampContContainer.innerHTML = '';
-    if (prevNextNote1) prevNextNote1.innerHTML = `<div style="margin-left:${document.getElementById('penyambungPosisi1')?.value||65}%;margin-top:${document.getElementById('penyambungAtas1')?.value||0}px;text-align:left">${(document.getElementById('penyambung1')?.value||'').replace(/\n/g,'<br>')}</div>`;
+    if (prevNextNote1) prevNextNote1.innerHTML = penyambungHtml(1);
     prevKepada.innerHTML = state.personel.map((p, idx) => `
       <table class="sub-table" style="margin-bottom:6px;">
         ${state.personel.length > 1
@@ -1141,6 +1198,9 @@ function buildPayload() {
       showKeterangan: document.getElementById('showKeterangan').checked,
     lampiranPejabat: document.getElementById('lampiranPejabat').value,
     judulLampiran: document.getElementById('judulLampiran').value,
+    lampiranMetaShow: document.getElementById('lampiranMetaShow')?.checked !== false,
+    lampiranMetaPosisi: document.getElementById('lampiranMetaPosisi')?.value || '0',
+    lampiranMetaAtas: document.getElementById('lampiranMetaAtas')?.value || '0',
     showTtd: document.getElementById('showTtd').checked,
     tempatSurat: document.getElementById('tempatSurat').value,
     tanggalSurat: document.getElementById('tanggalSurat').value,
@@ -1349,6 +1409,9 @@ function restoreHistory(idx) {
   document.getElementById('showKeterangan').checked = !!data.showKeterangan;
   document.getElementById('lampiranPejabat').value = data.lampiranPejabat || 'Karo Infohan Setjen Kemhan';
   document.getElementById('judulLampiran').value = data.judulLampiran || '';
+  if (document.getElementById('lampiranMetaShow')) document.getElementById('lampiranMetaShow').checked = data.lampiranMetaShow !== false;
+  if (document.getElementById('lampiranMetaPosisi')) document.getElementById('lampiranMetaPosisi').value = data.lampiranMetaPosisi ?? '0';
+  if (document.getElementById('lampiranMetaAtas')) document.getElementById('lampiranMetaAtas').value = data.lampiranMetaAtas ?? '0';
   document.getElementById('showTtd').checked = data.showTtd !== false;
   document.getElementById('tempatSurat').value = data.tempatSurat || '';
   document.getElementById('tanggalSurat').value = data.tanggalSurat || '';
