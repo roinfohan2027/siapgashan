@@ -505,3 +505,4 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 @media print{.lampiran-table{margin-bottom:0 !important}.paper{margin-bottom:0 !important}}
 .lampiran-table.with-ket th,.lampiran-table.with-ket td{font-size:12pt !important}
 @media print{.lampiran-table.with-ket{margin-bottom:0 !important}}
+@media print{.paper{page-break-after:auto !important;margin:0 !important;padding:0 !important;min-height:0 !important;height:auto !important}}
