@@ -803,6 +803,13 @@ function lampiranMetaShown(letter = 'A') {
   return document.getElementById('lampiranMetaShow' + L)?.checked !== false;
 }
 
+// Pilihan label per halaman: kosong = otomatis mengikuti urutan halaman
+// (A, B, C, D, ...), atau Bang Best pilih sendiri labelnya per halaman.
+function lampiranMetaLabel(letter = 'A') {
+  const L = lampiranMetaControlLetter(letter);
+  return document.getElementById('lampiranMetaLabel' + L)?.value || letter;
+}
+
 function lampiranMetaStyle(letter = 'A') {
   const L = lampiranMetaControlLetter(letter);
   const show = lampiranMetaShown(letter);
@@ -825,7 +832,7 @@ function syncLampiranMetaText(pejabat, nomor, tanggal) {
     if (!el) continue;
     if (el.dataset.manual === '1' && el.value.trim()) continue;
     el.dataset.manual = '';
-    el.value = lampiranMetaAutoText(pejabat, nomor, tanggal, L);
+    el.value = lampiranMetaAutoText(pejabat, nomor, tanggal, lampiranMetaLabel(L));
   }
 }
 
@@ -836,7 +843,7 @@ function lampiranMetaInnerHtml(pejabat, nomor, tanggal, letter) {
     const escaped = el.value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return `<div class="lampiran-meta" style="white-space:pre-wrap">${escaped}</div>`;
   }
-  return `<div class="lampiran-meta"><div class="lampiran-satu-baris">Lampiran ${letter} Surat Perintah ${pejabat}</div><table class="lampiran-meta-table"><tr><td>Nomor</td><td>:</td><td class="keep-spaces">${preserveExactSpaces(nomor)}</td></tr><tr><td>Tanggal</td><td>:</td><td class="keep-spaces">${preserveExactSpaces(tanggal)}</td></tr></table></div>`;
+  return `<div class="lampiran-meta"><div class="lampiran-satu-baris">Lampiran ${lampiranMetaLabel(letter)} Surat Perintah ${pejabat}</div><table class="lampiran-meta-table"><tr><td>Nomor</td><td>:</td><td class="keep-spaces">${preserveExactSpaces(nomor)}</td></tr><tr><td>Tanggal</td><td>:</td><td class="keep-spaces">${preserveExactSpaces(tanggal)}</td></tr></table></div>`;
 }
 
 function lampiranMetaHtml(pejabat, nomor, tanggal, letter = 'B') {
@@ -865,6 +872,7 @@ function collectLampiranMeta() {
     out['lampiranMetaAtas' + L] = document.getElementById('lampiranMetaAtas' + L)?.value || '0';
     out['lampiranMetaText' + L] = document.getElementById('lampiranMetaText' + L)?.value || '';
     out['lampiranMetaTextManual' + L] = document.getElementById('lampiranMetaText' + L)?.dataset.manual === '1';
+    out['lampiranMetaLabel' + L] = document.getElementById('lampiranMetaLabel' + L)?.value || '';
   }
   out.nomorHalamanManual = !!document.getElementById('nomorHalamanManual')?.checked;
   out.nomorHalamanShow = document.getElementById('nomorHalamanShow')?.checked !== false;
@@ -888,6 +896,7 @@ function restoreLampiranMeta(data) {
       textEl.value = data['lampiranMetaText' + L] || '';
       textEl.dataset.manual = data['lampiranMetaTextManual' + L] ? '1' : '';
     }
+    if (document.getElementById('lampiranMetaLabel' + L)) document.getElementById('lampiranMetaLabel' + L).value = data['lampiranMetaLabel' + L] || '';
   }
   if (document.getElementById('nomorHalamanManual')) document.getElementById('nomorHalamanManual').checked = !!data.nomorHalamanManual;
   if (document.getElementById('nomorHalamanShow')) document.getElementById('nomorHalamanShow').checked = data.nomorHalamanShow !== false;
