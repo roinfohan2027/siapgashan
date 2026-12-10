@@ -788,15 +788,49 @@ function buildLampiranTableHtml(rowsWithIndex, lampModel) {
   `;
 }
 
-function lampiranMetaStyle() {
-  const show = document.getElementById('lampiranMetaShow')?.checked !== false;
-  const x = document.getElementById('lampiranMetaPosisi')?.value || 0;
-  const y = document.getElementById('lampiranMetaAtas')?.value || 0;
+// Blok Lampiran per halaman seperti Penyambung Halaman: halaman lampiran
+// pertama = Lampiran A, kedua = B, ketiga = C, dst. Kontrol geser/tampil
+// tersedia untuk A-F; halaman sesudah F labelnya lanjut (G, H, ...) dan
+// memakai pengaturan F. Geser pakai transform agar tabel/halaman diam.
+const LAMPIRAN_META_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+function lampiranMetaControlLetter(letter) {
+  return LAMPIRAN_META_LETTERS.includes(letter) ? letter : 'F';
+}
+
+function lampiranMetaStyle(letter = 'A') {
+  const L = lampiranMetaControlLetter(letter);
+  const show = document.getElementById('lampiranMetaShow' + L)?.checked !== false;
+  const x = document.getElementById('lampiranMetaPosisi' + L)?.value || 0;
+  const y = document.getElementById('lampiranMetaAtas' + L)?.value || 0;
   return `transform:translate(${x}px,${y}px);${show ? '' : 'visibility:hidden;'}`;
 }
 
-function lampiranMetaHtml(pejabat, nomor, tanggal) {
-  return `<div class="lampiran-header lampiran-meta-block" style="${lampiranMetaStyle()}"><div class="lampiran-meta"><div class="lampiran-satu-baris">Lampiran Surat Perintah ${pejabat}</div><table class="lampiran-meta-table"><tr><td>Nomor</td><td>:</td><td class="keep-spaces">${nomor}</td></tr><tr><td>Tanggal</td><td>:</td><td class="keep-spaces">${tanggal}</td></tr></table></div></div>`;
+function lampiranMetaHtml(pejabat, nomor, tanggal, letter = 'B') {
+  return `<div class="lampiran-header lampiran-meta-block" style="${lampiranMetaStyle(letter)}"><div class="lampiran-meta"><div class="lampiran-satu-baris">Lampiran ${letter} Surat Perintah ${pejabat}</div><table class="lampiran-meta-table"><tr><td>Nomor</td><td>:</td><td class="keep-spaces">${nomor}</td></tr><tr><td>Tanggal</td><td>:</td><td class="keep-spaces">${tanggal}</td></tr></table></div></div>`;
+}
+
+function collectLampiranMeta() {
+  const out = {};
+  for (const L of LAMPIRAN_META_LETTERS) {
+    out['lampiranMetaShow' + L] = document.getElementById('lampiranMetaShow' + L)?.checked !== false;
+    out['lampiranMetaPosisi' + L] = document.getElementById('lampiranMetaPosisi' + L)?.value || '0';
+    out['lampiranMetaAtas' + L] = document.getElementById('lampiranMetaAtas' + L)?.value || '0';
+  }
+  return out;
+}
+
+function restoreLampiranMeta(data) {
+  for (const L of LAMPIRAN_META_LETTERS) {
+    const showEl = document.getElementById('lampiranMetaShow' + L);
+    const posisiEl = document.getElementById('lampiranMetaPosisi' + L);
+    const atasEl = document.getElementById('lampiranMetaAtas' + L);
+    // Pekerjaan lama hanya punya satu pengaturan untuk semua halaman:
+    // pakai itu sebagai nilai awal tiap Lampiran bila data per huruf belum ada.
+    if (showEl) showEl.checked = (data['lampiranMetaShow' + L] ?? data.lampiranMetaShow) !== false;
+    if (posisiEl) posisiEl.value = data['lampiranMetaPosisi' + L] ?? data.lampiranMetaPosisi ?? '0';
+    if (atasEl) atasEl.value = data['lampiranMetaAtas' + L] ?? data.lampiranMetaAtas ?? '0';
+  }
 }
 
 function penyambungHtml(n) {
@@ -1003,7 +1037,7 @@ function render() {
     const allIndexed = state.personel.map((p, idx) => ({ p, num: idx + 1 }));
 
     const lampHeader = document.getElementById('lampiranHeader');
-    if (lampHeader) lampHeader.setAttribute('style', lampiranMetaStyle());
+    if (lampHeader) lampHeader.setAttribute('style', lampiranMetaStyle('A'));
 
     // Tinggi cetak: kertas dikurangi margin @page 15mm atas+bawah (margin pas, tidak diubah).
     // Anggaran = ruang baris tabel (tbody) saja; blok lampiran, judul,
@@ -1050,7 +1084,7 @@ function render() {
         return `
           <div class="paper ${paperSize}">
             <div class="page-number-top">${lampPageNum}</div>
-            ${lampiranMetaHtml(document.getElementById('lampiranPejabat').value, preserveExactSpaces(nomorLampiranRaw), tanggalSpaced)}
+            ${lampiranMetaHtml(document.getElementById('lampiranPejabat').value, preserveExactSpaces(nomorLampiranRaw), tanggalSpaced, String.fromCharCode(66 + idx))}
             ${buildLampiranTableHtml(chunk, lampModel)}
             <div class="ttd-wrapper">${isLast ? ttdBlockHtml : ''}</div>${penyambungHtml(idx+2)}
             
@@ -1212,9 +1246,7 @@ function buildPayload() {
       showKeterangan: document.getElementById('showKeterangan').checked,
     lampiranPejabat: document.getElementById('lampiranPejabat').value,
     judulLampiran: document.getElementById('judulLampiran').value,
-    lampiranMetaShow: document.getElementById('lampiranMetaShow')?.checked !== false,
-    lampiranMetaPosisi: document.getElementById('lampiranMetaPosisi')?.value || '0',
-    lampiranMetaAtas: document.getElementById('lampiranMetaAtas')?.value || '0',
+    ...collectLampiranMeta(),
     showTtd: document.getElementById('showTtd').checked,
     tempatSurat: document.getElementById('tempatSurat').value,
     tanggalSurat: document.getElementById('tanggalSurat').value,
@@ -1426,9 +1458,7 @@ function restoreHistory(idx) {
   document.getElementById('showKeterangan').checked = !!data.showKeterangan;
   document.getElementById('lampiranPejabat').value = data.lampiranPejabat || 'Karo Infohan Setjen Kemhan';
   document.getElementById('judulLampiran').value = data.judulLampiran || '';
-  if (document.getElementById('lampiranMetaShow')) document.getElementById('lampiranMetaShow').checked = data.lampiranMetaShow !== false;
-  if (document.getElementById('lampiranMetaPosisi')) document.getElementById('lampiranMetaPosisi').value = data.lampiranMetaPosisi ?? '0';
-  if (document.getElementById('lampiranMetaAtas')) document.getElementById('lampiranMetaAtas').value = data.lampiranMetaAtas ?? '0';
+  restoreLampiranMeta(data);
   document.getElementById('showTtd').checked = data.showTtd !== false;
   document.getElementById('tempatSurat').value = data.tempatSurat || '';
   document.getElementById('tanggalSurat').value = data.tanggalSurat || '';
