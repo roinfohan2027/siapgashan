@@ -499,3 +499,6 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .page-number-top{margin-top:0;margin-bottom:54px}
 @media print{.page-number-top{display:block !important;color:#000 !important;margin-top:0 !important}}
 .paper{position:relative}
+.lampiran-table{width:100%;table-layout:fixed}
+.lampiran-table th,.lampiran-table td,.lampiran-table .col-pangkat{font-size:12pt !important;overflow-wrap:break-word;word-break:break-word}
+@media print{.lampiran-table th,.lampiran-table td,.lampiran-table .col-pangkat{font-size:12pt !important}}
