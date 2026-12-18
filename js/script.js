@@ -869,6 +869,41 @@ function rebalanceLastChunkForTtd(chunks, lampModel, budgetPx, ttdReservePx, pap
   return chunks;
 }
 
+// Geser paraf langsung seperti Buat Surat SIP-HAN: seret tanda ⠿,
+// transform translate mm, klik dua kali reset, posisi tersimpan.
+let parafGeser = {1:{x:0,y:0},2:{x:0,y:0}};
+try { const _pg=JSON.parse(localStorage.getItem('siap-gas-han-paraf-geser')||'null'); if(_pg) parafGeser={1:{x:+(_pg[1]?.x)||0,y:+(_pg[1]?.y)||0},2:{x:+(_pg[2]?.x)||0,y:+(_pg[2]?.y)||0}}; } catch(e) {}
+function simpanGeserParaf(){ try{localStorage.setItem('siap-gas-han-paraf-geser',JSON.stringify(parafGeser))}catch(e){} }
+function parafBlockHtml(n,lines){
+  const g=parafGeser[n]||{x:0,y:0};
+  const pos=document.getElementById(n===1?'parafPosisi':'parafPosisi2')?.value||0;
+  const uk=document.getElementById(n===1?'parafUkuran':'parafUkuran2')?.value||11;
+  const atas=document.getElementById(n===1?'parafAtas':'parafAtas2')?.value||18;
+  return `<div class="paraf-block" data-paraf="${n}" style="transform:translateX(${pos}%) translate(${g.x}mm,${g.y}mm);font-size:${uk}pt;text-align:left;margin-top:${atas}px;break-inside:avoid;page-break-inside:avoid">Paraf:<span class="paraf-handle" data-paraf-handle="${n}" title="Seret untuk menggeser blok paraf, klik dua kali untuk kembali"> ⠿</span><br><table style="border-collapse:collapse">${lines.map((x,i)=>`<tr><td style="padding:0 6px 0 0">${i+1}. ${x}</td><td style="padding:0">:</td></tr>`).join('')}</table></div>`;
+}
+let _seretParaf=null;
+document.addEventListener('pointerdown',function(e){
+  const h=e.target.closest?e.target.closest('[data-paraf-handle]'):null; if(!h)return;
+  const n=+h.getAttribute('data-paraf-handle'); e.preventDefault();
+  _seretParaf={id:e.pointerId,n:n,x0:e.clientX,y0:e.clientY,dx:parafGeser[n].x,dy:parafGeser[n].y};
+});
+document.addEventListener('pointermove',function(e){
+  if(!_seretParaf||e.pointerId!==_seretParaf.id)return; const mm=25.4/96;
+  parafGeser[_seretParaf.n].x=Math.round((_seretParaf.dx+(e.clientX-_seretParaf.x0)*mm)*10)/10;
+  parafGeser[_seretParaf.n].y=Math.round((_seretParaf.dy+(e.clientY-_seretParaf.y0)*mm)*10)/10;
+  document.querySelectorAll('[data-paraf="'+_seretParaf.n+'"]').forEach(function(el){
+    const pos=document.getElementById(_seretParaf.n===1?'parafPosisi':'parafPosisi2')?.value||0;
+    el.style.transform=`translateX(${pos}%) translate(${parafGeser[_seretParaf.n].x}mm,${parafGeser[_seretParaf.n].y}mm)`;
+  });
+});
+function _selesaiSeretParaf(e){ if(!_seretParaf||e.pointerId!==_seretParaf.id)return; _seretParaf=null; simpanGeserParaf(); }
+document.addEventListener('pointerup',_selesaiSeretParaf);
+document.addEventListener('pointercancel',_selesaiSeretParaf);
+document.addEventListener('dblclick',function(e){
+  const h=e.target.closest?e.target.closest('[data-paraf-handle]'):null; if(!h)return;
+  const n=+h.getAttribute('data-paraf-handle'); parafGeser[n]={x:0,y:0}; simpanGeserParaf(); render();
+});
+
 function render() {
   const _pp=document.getElementById('previewPanel'); const _st=_pp?_pp.scrollTop:0;
   const paperSize = document.getElementById('paperSize').value.toLowerCase();
@@ -944,9 +979,9 @@ function render() {
   const pangkatTtd = document.getElementById('pangkatTtd').value;
 
   const parafLines=(document.getElementById('parafList2')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
-  const parafHtml=!document.getElementById('parafHidden2')?.checked&&parafLines.length?`<div style="transform:translateX(${document.getElementById('parafPosisi2')?.value||0}%);font-size:${document.getElementById('parafUkuran2')?.value||11}pt;text-align:left;margin-top:${document.getElementById('parafAtas2')?.value||18}px">Paraf:<br><table style="border-collapse:collapse">${parafLines.map((x,i)=>`<tr><td style="padding:0 6px 0 0">${i+1}. ${x}</td><td style="padding:0">:</td></tr>`).join('')}</table></div>`:'';
+  const parafHtml=!document.getElementById('parafHidden2')?.checked&&parafLines.length?parafBlockHtml(2,parafLines):'';
   const paraf1Lines=(document.getElementById('parafList')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
-  const paraf1Html=!document.getElementById('parafHidden')?.checked&&paraf1Lines.length?`<div style="transform:translateX(${document.getElementById('parafPosisi')?.value||0}%);font-size:${document.getElementById('parafUkuran')?.value||11}pt;text-align:left;margin-top:${document.getElementById('parafAtas')?.value||18}px">Paraf:<br><table style="border-collapse:collapse">${paraf1Lines.map((x,i)=>`<tr><td style="padding:0 6px 0 0">${i+1}. ${x}</td><td style="padding:0">:</td></tr>`).join('')}</table></div>`:'';
+  const paraf1Html=!document.getElementById('parafHidden')?.checked&&paraf1Lines.length?parafBlockHtml(1,paraf1Lines):'';
   const tembLines=(document.getElementById('tembusanList')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const tembusanHtml=tembLines.length?`<div style="margin-left:${document.getElementById('tembusanPosisi')?.value||0}%;margin-top:${document.getElementById('tembusanAtas')?.value||36}px;text-align:left">Tembusan:<div style="height:14px"></div><table style="border-collapse:collapse;border-bottom:1px solid #000;width:fit-content;max-width:340px">${tembLines.map((x,i)=>`<tr><td style="padding:0 18px 0 0;vertical-align:top;">${i+1}.</td><td style="padding:0;">${x}${i===tembLines.length-1&&!x.endsWith('.')?'.':''}</td></tr>`).join('')}</table></div>`:'';
   const ttdBlockHtml = showTtd ? `
@@ -1220,6 +1255,7 @@ function buildPayload() {
     parafPosisi2: document.getElementById('parafPosisi2')?.value || '0',
     parafAtas2: document.getElementById('parafAtas2')?.value || '18',
     parafUkuran2: document.getElementById('parafUkuran2')?.value || '11',
+    parafGeser: JSON.parse(JSON.stringify(parafGeser)),
     tembusanList: document.getElementById('tembusanList')?.value || '',
     tembusanPosisi: document.getElementById('tembusanPosisi')?.value || '0',
     tembusanAtas: document.getElementById('tembusanAtas')?.value || '36',
@@ -1431,6 +1467,7 @@ function restoreHistory(idx) {
   if (document.getElementById('parafPosisi2')) document.getElementById('parafPosisi2').value = data.parafPosisi2 ?? '0';
   if (document.getElementById('parafAtas2')) document.getElementById('parafAtas2').value = data.parafAtas2 ?? '18';
   if (document.getElementById('parafUkuran2')) document.getElementById('parafUkuran2').value = data.parafUkuran2 ?? '11';
+  if (data.parafGeser) { parafGeser={1:{x:+(data.parafGeser[1]?.x)||0,y:+(data.parafGeser[1]?.y)||0},2:{x:+(data.parafGeser[2]?.x)||0,y:+(data.parafGeser[2]?.y)||0}}; simpanGeserParaf(); }
   if (document.getElementById('tembusanList')) document.getElementById('tembusanList').value = data.tembusanList || '';
   if (document.getElementById('tembusanPosisi')) document.getElementById('tembusanPosisi').value = data.tembusanPosisi ?? '0';
   if (document.getElementById('tembusanAtas')) document.getElementById('tembusanAtas').value = data.tembusanAtas ?? '36';

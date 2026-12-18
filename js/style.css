@@ -535,3 +535,9 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
   .lampiran-table td.col-jabatan{text-align:left !important}
   .lampiran-table td.col-pangkat{font-size:12pt !important;overflow-wrap:normal;word-break:normal}
 }
+
+/* Geser paraf langsung seperti Buat Surat SIP-HAN */
+.paraf-block{position:relative;width:fit-content;break-inside:avoid;page-break-inside:avoid}
+.paraf-block:hover{outline:1.5px dashed #d9a441;outline-offset:4px}
+.paraf-handle{cursor:move;touch-action:none;user-select:none;color:#b8860b}
+@media print{.paraf-block{outline:none!important;break-inside:avoid;page-break-inside:avoid}.paraf-handle{display:none!important}}
