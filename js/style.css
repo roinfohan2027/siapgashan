@@ -470,9 +470,9 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .lampiran-table.with-ket th:nth-child(3){width:22% !important}
 .lampiran-table.with-ket th:nth-child(4){width:21% !important}
 .lampiran-table .col-pangkat{font-size:10pt;overflow-wrap:normal;word-break:normal}
-@media print{@page{margin:15mm}.paper{break-inside:auto !important;page-break-inside:auto !important;width:100% !important}}
+@media print{@page{margin:15mm 18mm 15mm 20mm}.paper{break-inside:auto !important;page-break-inside:auto !important;width:100% !important}}
 @media print{.paper{padding:0 !important;min-height:0 !important}.lampiran-table{width:100% !important}.preview-panel{width:100% !important}}
-@media print{@page{margin:10mm}}
+@media print{@page{margin:15mm 18mm 15mm 20mm}}
 @media print{.paper{font-size:12pt !important}.lampiran-table th,.lampiran-table td{font-size:12pt}.lampiran-table .col-pangkat{font-size:10pt}}
 .lampiran-next-note{display:none !important}
 .lampiran-table.with-ket th:nth-child(6),.lampiran-table.with-ket td:nth-child(6){width:15% !important;min-width:0 !important;max-width:none !important;white-space:normal !important;word-break:normal !important}
@@ -619,4 +619,35 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
     font-size:12pt !important;overflow-wrap:break-word;word-break:break-word;
   }
   .ttd-wrapper,.paraf-block{break-inside:avoid;page-break-inside:avoid}
+}
+
+/* Cetak lampiran utuh (2026-12-18, sesudah tangkapan cetak Chrome):
+   kepala+judul+tabel lampiran satu blok mulai halaman baru, lebar
+   kertas 100% area cetak @page (F4 215mm/A4 210mm dikurangi margin
+   15/18/15/20mm) sehingga tepi kanan tidak terpotong, huruf tabel
+   tetap 12pt. Aturan sama juga inline di index.html anti-cache. */
+@media print{
+  .preview-panel{width:100% !important;max-width:100% !important}
+  .paper{width:100% !important;max-width:100% !important}
+  .lampiran-paper{break-before:page !important;page-break-before:always !important;clear:both}
+  #page2{min-height:0 !important;height:auto !important}
+  .lampiran-paper.f4{min-height:296mm !important;height:auto !important}
+  .lampiran-paper.a4{min-height:263mm !important;height:auto !important}
+  #page2.f4,#page2.a4{min-height:0 !important}
+  .lampiran-header,.lampiran-title{
+    break-inside:avoid !important;page-break-inside:avoid !important;
+    break-after:avoid !important;page-break-after:avoid !important;
+  }
+}
+
+/* Paraf tampil cetak di posisi gesernya dan blok tanda tangan menyatu
+   satu halaman (2026-12-18): nama dan pangkat tidak terbelah. */
+@media print{
+  .ttd-box,.ttd-wrapper{break-inside:avoid !important;page-break-inside:avoid !important}
+  .paraf-block{
+    display:block !important;visibility:visible !important;opacity:1 !important;
+    max-width:100%;break-inside:avoid !important;page-break-inside:avoid !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  .paraf-handle{display:none !important}
 }
