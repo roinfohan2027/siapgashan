@@ -496,5 +496,91 @@
  document.addEventListener('DOMContentLoaded',function(){ui('pawas');ui('kepada');ui('modalJabatan');isi()});
 })();
 </script>
+
+<!-- Master Jabatan CRUD: input/edit/hapus personel, tersimpan ke spreadsheet lewat backend ber-token -->
+<script>
+(function(){
+if(window.__mjCrud)return;window.__mjCrud=1;
+var KEY='master-jabatan-roinfohan',APIK='master-jabatan-api-url',TOKK='master-jabatan-token';
+var F=[['nama','Nama *'],['pangkat_gol','Pangkat/Gol'],['nrp_nip','NRP/NIP'],['jabatan','Jabatan'],['bagian','Bagian'],['sub_bagian','Sub Bagian'],['kategori','Kategori'],['keterangan','Keterangan']];
+function data(){try{var d=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(d)?d:(d.personel||[])}catch(e){return[]}}
+function simpan(arr){localStorage.setItem(KEY,JSON.stringify(arr));document.dispatchEvent(new CustomEvent('master-jabatan-berubah'));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function api(body){var url=localStorage.getItem(APIK)||'',tok=localStorage.getItem(TOKK)||'';
+ if(!url||!tok)return Promise.reject(new Error('belum-terhubung'));
+ body.token=tok;
+ return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+  .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'Gagal');return j.personel});}
+var btn=document.createElement('button');btn.type='button';btn.textContent='👥 Kelola Master Jabatan';
+btn.className='no-print';btn.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9998;padding:10px 14px;border-radius:999px;border:0;background:#7f1d1d;color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer';
+document.body.appendChild(btn);
+var ov=document.createElement('div');ov.className='no-print';
+ov.style.cssText='display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);overflow:auto;padding:16px;box-sizing:border-box';
+ov.innerHTML='<div style="max-width:860px;margin:0 auto;background:#fff;color:#111;border-radius:14px;padding:16px;font-family:system-ui,sans-serif">'
++'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Master Jabatan Ro Infohan</h3><button id="mjTutup" type="button">✕ Tutup</button></div>'
++'<p id="mjStatus" style="font-size:13px;color:#555"></p>'
++'<details style="font-size:13px;margin:8px 0"><summary>Pengaturan sambungan spreadsheet (sekali saja)</summary>'
++'<label>URL backend Apps Script<br><input id="mjApi" style="width:100%" placeholder="https://script.google.com/macros/s/.../exec"></label>'
++'<label>Token master<br><input id="mjToken" type="password" style="width:100%" autocomplete="off"></label>'
++'<button id="mjSimpanCfg" type="button">Simpan &amp; Muat dari Spreadsheet</button></details>'
++'<input id="mjCari" placeholder="Cari nama / jabatan / bagian…" style="width:100%;padding:9px;box-sizing:border-box;margin:6px 0">'
++'<form id="mjForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:8px 0">'
++F.map(function(f){return '<label style="font-size:13px">'+f[1]+'<br><input name="'+f[0]+'" style="width:100%;box-sizing:border-box;padding:7px"></label>'}).join('')
++'<div style="display:flex;gap:8px;align-items:end"><button type="submit" id="mjSubmit">➕ Tambah Personel</button><button type="button" id="mjBatal" style="display:none">Batal Edit</button></div></form>'
++'<div id="mjList" style="max-height:46vh;overflow:auto;border:1px solid #ddd;border-radius:10px"></div>'
++'<p style="font-size:12px;color:#666">Perubahan tersimpan ke Google Spreadsheet master bila sambungan aktif; bila belum, tersimpan di browser ini saja. <a href="https://docs.google.com/spreadsheets/d/139jYCRA2wN3leGA11aolOeXfQd8Rfd7I2Y9cwnMCnPs/edit" target="_blank" rel="noopener">Buka spreadsheet</a> · <button type="button" id="mjExport">Unduh JSON</button></p></div>';
+document.body.appendChild(ov);
+var editNo=null;
+function status(t){ov.querySelector('#mjStatus').textContent=t}
+function render(){var q=(ov.querySelector('#mjCari').value||'').toLowerCase();var arr=data();
+ var rows=arr.filter(function(p){return !q||JSON.stringify(p).toLowerCase().indexOf(q)>-1});
+ ov.querySelector('#mjList').innerHTML=rows.length?rows.map(function(p){
+  return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #eee"><div><b>'+esc(p.nama)+'</b><br><small>'+esc([p.pangkat_gol,p.jabatan,p.bagian,p.sub_bagian].filter(Boolean).join(' · '))+'</small></div>'
+  +'<div style="white-space:nowrap"><button type="button" data-edit="'+esc(p.no)+'">✏️ Edit</button> <button type="button" data-hapus="'+esc(p.no)+'">🗑️ Hapus</button></div></div>'}).join('')
+  :'<p style="padding:12px">Tidak ada personel. Muat dari spreadsheet atau tambah baru.</p>';
+ status(arr.length+' personel di master.'+((localStorage.getItem(APIK)&&localStorage.getItem(TOKK))?' Tersambung ke spreadsheet.':' Belum tersambung ke spreadsheet (mode browser ini).'));}
+function segarkanDariServer(){return api({action:'list'}).then(function(arr){simpan(arr);render();status(arr.length+' personel dimuat dari spreadsheet.');});}
+btn.onclick=function(){ov.style.display='block';
+ ov.querySelector('#mjApi').value=localStorage.getItem(APIK)||'';
+ ov.querySelector('#mjToken').value=localStorage.getItem(TOKK)||'';
+ render();segarkanDariServer().catch(function(){});};
+ov.querySelector('#mjTutup').onclick=function(){ov.style.display='none';location.reload();};
+ov.querySelector('#mjCari').oninput=render;
+ov.querySelector('#mjSimpanCfg').onclick=function(){
+ localStorage.setItem(APIK,ov.querySelector('#mjApi').value.trim());
+ localStorage.setItem(TOKK,ov.querySelector('#mjToken').value.trim());
+ segarkanDariServer().then(function(){alert('Master dimuat dari spreadsheet.')})
+ .catch(function(e){alert('Gagal menyambung: '+e.message)});};
+function resetForm(){editNo=null;ov.querySelector('#mjForm').reset();
+ ov.querySelector('#mjSubmit').textContent='➕ Tambah Personel';
+ ov.querySelector('#mjBatal').style.display='none';}
+ov.querySelector('#mjBatal').onclick=resetForm;
+ov.querySelector('#mjForm').onsubmit=function(e){e.preventDefault();
+ var fd=new FormData(e.target),p={};F.forEach(function(f){p[f[0]]=String(fd.get(f[0])||'').trim()});
+ if(!p.nama){alert('Nama wajib diisi.');return}
+ var action=editNo==null?'add':'update';if(editNo!=null)p.no=editNo;
+ api(Object.assign({action:action},p)).then(function(arr){simpan(arr);resetForm();render();alert('Tersimpan ke spreadsheet master.');})
+ .catch(function(err){if(err.message!=='belum-terhubung'){alert('Gagal: '+err.message);return}
+  var arr=data();if(editNo==null){p.no=arr.reduce(function(m,x){return Math.max(m,Number(x.no)||0)},0)+1;arr.push(p)}
+  else{var i=arr.findIndex(function(x){return Number(x.no)===Number(editNo)});if(i>-1)arr[i]=Object.assign({},arr[i],p)}
+  simpan(arr);resetForm();render();alert('Tersimpan di browser ini. Sambungkan backend agar masuk spreadsheet.');});};
+ov.querySelector('#mjList').onclick=function(e){
+ var eb=e.target.closest('[data-edit]'),hb=e.target.closest('[data-hapus]');var arr=data();
+ if(eb){var p=arr.find(function(x){return Number(x.no)===Number(eb.dataset.edit)});if(!p)return;editNo=p.no;
+  F.forEach(function(f){ov.querySelector('[name="'+f[0]+'"]').value=p[f[0]]||''});
+  ov.querySelector('#mjSubmit').textContent='💾 Simpan Perubahan';
+  ov.querySelector('#mjBatal').style.display='';ov.querySelector('[name="nama"]').focus();}
+ if(hb){var q=arr.find(function(x){return Number(x.no)===Number(hb.dataset.hapus)});
+  if(!q||!confirm('Hapus personel "'+q.nama+'" dari Master Jabatan?'))return;
+  api({action:'delete',no:q.no}).then(function(a){simpan(a);render();alert('Terhapus dari spreadsheet master.');})
+  .catch(function(err){if(err.message!=='belum-terhubung'){alert('Gagal: '+err.message);return}
+   simpan(arr.filter(function(x){return Number(x.no)!==Number(q.no)}));render();
+   alert('Terhapus di browser ini. Sambungkan backend agar terhapus di spreadsheet.');});}};
+ov.querySelector('#mjExport').onclick=function(){
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({personel:data()},null,2)],{type:'application/json'}));
+ a.download='master-jabatan-roinfohan.json';a.click();};
+if(localStorage.getItem(APIK)&&localStorage.getItem(TOKK))segarkanDariServer().catch(function(){});
+})();
+</script>
 </body>
 </html>
