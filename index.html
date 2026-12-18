@@ -471,5 +471,30 @@
   </div>
 
   <script src="js/script.js?v=20261218-cetak-lampiran"></script>
+
+<!-- Master Jabatan Ro Infohan: data dimuat dari berkas JSON/spreadsheet oleh pengguna, disimpan hanya di browser ini; tidak disematkan di HTML publik. -->
+<script>
+(function(){
+ var KEY='master-jabatan-roinfohan';
+ function data(){try{var d=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(d)?d:(d.personel||[])}catch(e){return[]}}
+ function label(p){return [p.pangkat_gol,p.nama].filter(Boolean).join(' ')}
+ function isi(){
+  var dl=document.getElementById('masterPersonelRoInfohan'); if(!dl){dl=document.createElement('datalist');dl.id='masterPersonelRoInfohan';document.body.appendChild(dl)}
+  dl.innerHTML=data().map(function(p){return '<option value="'+label(p).replace(/"/g,'&quot;')+'" label="'+String(p.jabatan||'').replace(/"/g,'&quot;')+'"></option>'}).join('');
+  ['pawas','petugas1','petugas2','petugas3','kepada','nama'].forEach(function(id){var el=document.getElementById(id);if(el)el.setAttribute('list','masterPersonelRoInfohan')});
+  document.querySelectorAll('input[placeholder*="Nama"],input[placeholder*="nama"]').forEach(function(el){el.setAttribute('list','masterPersonelRoInfohan')});
+  var st=document.getElementById('masterRoInfohanStatus'); if(st)st.textContent=data().length?('Master Jabatan Ro Infohan: '+data().length+' personel siap dipilih.'):'Master Jabatan Ro Infohan belum dimuat di browser ini.';
+ }
+ function ui(anchorId){
+  var a=document.getElementById(anchorId); if(!a||document.getElementById('masterRoInfohanBox'))return;
+  var box=document.createElement('div');box.id='masterRoInfohanBox';box.className='no-print';box.style.cssText='margin:8px 0;padding:8px;border:1px dashed #999;border-radius:8px';
+  box.innerHTML='<b>Master Jabatan Ro Infohan</b> <span id="masterRoInfohanStatus"></span><br><label style="cursor:pointer;text-decoration:underline">Muat berkas master JSON<input id="masterRoInfohanFile" type="file" accept=".json,application/json" style="display:none"></label> · <a href="https://docs.google.com/spreadsheets/d/139jYCRA2wN3leGA11aolOeXfQd8Rfd7I2Y9cwnMCnPs/edit" target="_blank" rel="noopener">Buka spreadsheet master</a>';
+  a.parentNode.insertBefore(box,a);
+  box.querySelector('input').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;f.text().then(function(t){var d=JSON.parse(t);var arr=Array.isArray(d)?d:d.personel;if(!Array.isArray(arr))throw new Error('format');localStorage.setItem(KEY,JSON.stringify(arr));isi();alert('Master Jabatan Ro Infohan dimuat: '+arr.length+' personel.')}).catch(function(){alert('Berkas master tidak terbaca.')})});
+ }
+ window.masterRoInfohan={data:data,label:label,isi:isi};
+ document.addEventListener('DOMContentLoaded',function(){ui('pawas');ui('kepada');ui('modalJabatan');isi()});
+})();
+</script>
 </body>
 </html>
