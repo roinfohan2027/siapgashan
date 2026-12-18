@@ -501,12 +501,12 @@
 <script>
 (function(){
 if(window.__mjCrud)return;window.__mjCrud=1;
-var KEY='master-jabatan-roinfohan',APIK='master-jabatan-api-url',TOKK='master-jabatan-token';
+var KEY='master-jabatan-roinfohan',APIK='master-jabatan-api-url',TOKK='master-jabatan-token',API_DEFAULT='https://script.google.com/macros/s/AKfycbyFzi87aWFy_NQytTuRD_8Hm6rQXVunV2I1n5n4dBuPC8u6iMiXAH5gnW5Uwtg9XIFTVQ/exec';
 var F=[['nama','Nama *'],['pangkat_gol','Pangkat/Gol'],['nrp_nip','NRP/NIP'],['jabatan','Jabatan'],['bagian','Bagian'],['sub_bagian','Sub Bagian'],['kategori','Kategori'],['keterangan','Keterangan']];
 function data(){try{var d=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(d)?d:(d.personel||[])}catch(e){return[]}}
 function simpan(arr){localStorage.setItem(KEY,JSON.stringify(arr));document.dispatchEvent(new CustomEvent('master-jabatan-berubah'));}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function api(body){var url=localStorage.getItem(APIK)||'',tok=localStorage.getItem(TOKK)||'';
+function api(body){var url=localStorage.getItem(APIK)||API_DEFAULT,tok=localStorage.getItem(TOKK)||'';
  if(!url||!tok)return Promise.reject(new Error('belum-terhubung'));
  body.token=tok;
  return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
@@ -538,16 +538,16 @@ function render(){var q=(ov.querySelector('#mjCari').value||'').toLowerCase();va
   return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #eee"><div><b>'+esc(p.nama)+'</b><br><small>'+esc([p.pangkat_gol,p.jabatan,p.bagian,p.sub_bagian].filter(Boolean).join(' · '))+'</small></div>'
   +'<div style="white-space:nowrap"><button type="button" data-edit="'+esc(p.no)+'">✏️ Edit</button> <button type="button" data-hapus="'+esc(p.no)+'">🗑️ Hapus</button></div></div>'}).join('')
   :'<p style="padding:12px">Tidak ada personel. Muat dari spreadsheet atau tambah baru.</p>';
- status(arr.length+' personel di master.'+((localStorage.getItem(APIK)&&localStorage.getItem(TOKK))?' Tersambung ke spreadsheet.':' Belum tersambung ke spreadsheet (mode browser ini).'));}
+ status(arr.length+' personel di master.'+(localStorage.getItem(TOKK)?' Tersambung ke spreadsheet.':' Isi token master sekali di Pengaturan sambungan agar tersambung ke spreadsheet.'));}
 function segarkanDariServer(){return api({action:'list'}).then(function(arr){simpan(arr);render();status(arr.length+' personel dimuat dari spreadsheet.');});}
 btn.onclick=function(){ov.style.display='block';
- ov.querySelector('#mjApi').value=localStorage.getItem(APIK)||'';
+ ov.querySelector('#mjApi').value=localStorage.getItem(APIK)||API_DEFAULT;
  ov.querySelector('#mjToken').value=localStorage.getItem(TOKK)||'';
  render();segarkanDariServer().catch(function(){});};
 ov.querySelector('#mjTutup').onclick=function(){ov.style.display='none';location.reload();};
 ov.querySelector('#mjCari').oninput=render;
 ov.querySelector('#mjSimpanCfg').onclick=function(){
- localStorage.setItem(APIK,ov.querySelector('#mjApi').value.trim());
+ localStorage.setItem(APIK,ov.querySelector('#mjApi').value.trim()||API_DEFAULT);
  localStorage.setItem(TOKK,ov.querySelector('#mjToken').value.trim());
  segarkanDariServer().then(function(){alert('Master dimuat dari spreadsheet.')})
  .catch(function(e){alert('Gagal menyambung: '+e.message)});};
@@ -579,7 +579,7 @@ ov.querySelector('#mjList').onclick=function(e){
 ov.querySelector('#mjExport').onclick=function(){
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({personel:data()},null,2)],{type:'application/json'}));
  a.download='master-jabatan-roinfohan.json';a.click();};
-if(localStorage.getItem(APIK)&&localStorage.getItem(TOKK))segarkanDariServer().catch(function(){});
+if(localStorage.getItem(TOKK))segarkanDariServer().catch(function(){});
 })();
 </script>
 </body>
