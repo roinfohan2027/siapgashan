@@ -483,7 +483,7 @@
   dl.innerHTML=data().map(function(p){return '<option value="'+label(p).replace(/"/g,'&quot;')+'" label="'+String(p.jabatan||'').replace(/"/g,'&quot;')+'"></option>'}).join('');
   ['pawas','petugas1','petugas2','petugas3','kepada','nama'].forEach(function(id){var el=document.getElementById(id);if(el)el.setAttribute('list','masterPersonelRoInfohan')});
   document.querySelectorAll('input[placeholder*="Nama"],input[placeholder*="nama"]').forEach(function(el){el.setAttribute('list','masterPersonelRoInfohan')});
-  var st=document.getElementById('masterRoInfohanStatus'); if(st)st.textContent=data().length?('Master Jabatan Ro Infohan: '+data().length+' personel siap dipilih.'):'Master Jabatan Ro Infohan belum dimuat di browser ini.';
+  var st=document.getElementById('masterRoInfohanStatus'); if(st)st.textContent=data().length?(data().length+' personel siap dipilih.'):'Belum dimuat di browser ini.';
  }
  function ui(anchorId){
   var a=document.getElementById(anchorId); if(!a||document.getElementById('masterRoInfohanBox'))return;
@@ -580,6 +580,93 @@ ov.querySelector('#mjExport').onclick=function(){
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({personel:data()},null,2)],{type:'application/json'}));
  a.download='master-jabatan-roinfohan.json';a.click();};
 if(localStorage.getItem(TOKK))segarkanDariServer().catch(function(){});
+})();
+</script>
+<!-- Pemilih personel Master Jabatan: klik kolom nama/jabatan/pangkat -->
+<script>
+(function(){
+if(window.__mjPicker)return;window.__mjPicker=1;
+var KEY='master-jabatan-roinfohan';
+var IDS=['pawas','petugas1','petugas2','petugas3','kepada','dari','nama','pangkat','jabatan','namaTtd','pangkatTtd','jabatanTtd','lampiranPejabat','newPegNama','newPegPangkat','newPegJabatan','p1Nama','p1Jabatan','p1JabatanSingkat','p1Pangkat','p2Nama','p2Jabatan','p2JabatanSingkat','p2Pangkat'];
+var CLS=['m-e1-nama','m-e1-jabatan','m-e1-pangkat','m-e2-nama','m-e2-jabatan','m-e2-pangkat','m-bag-nama-pejabat','m-bag-jabatan','m-bag-pangkat','m-sub-pejabat','m-sub-jabatan','m-sub-pangkat','m-staf-nama','m-staf-jabatan','m-staf-pangkat'];
+function data(){try{var d=JSON.parse(localStorage.getItem(KEY)||'[]');var a=Array.isArray(d)?d:(d.personel||[]);return a.filter(function(p){return p&&(p.nama||p.jabatan)})}catch(e){return[]}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function isTarget(el){
+ if(!el||!(el.tagName==='INPUT'||el.tagName==='TEXTAREA'))return false;
+ if(el.closest&&el.closest('#mjPicker,#mjList'))return false;
+ if(IDS.indexOf(el.id)>-1)return true;
+ if(CLS.some(function(c){return el.classList&&el.classList.contains(c)}))return true;
+ var ph=el.placeholder||'';
+ return ph==='Nama & Gelar'||ph==='Pangkat/Gol & NRP/NIP'||ph==='Jabatan Organik';
+}
+function strip(){document.querySelectorAll('input,textarea').forEach(function(el){if(isTarget(el))el.removeAttribute('list')})}
+var panel=document.createElement('div');panel.id='mjPicker';panel.className='no-print';
+panel.style.cssText='display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:10000;width:min(560px,100vw);max-height:72vh;background:#fff;color:#111;border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.35);font-family:system-ui,sans-serif;overflow:hidden';
+panel.innerHTML='<div style="padding:12px 14px 8px;border-bottom:1px solid #eee"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Pilih Personel — Master Jabatan</b><button type="button" id="mjPickerTutup" style="min-width:44px;min-height:44px;font-size:18px">✕</button></div>'
++'<input id="mjPickerCari" placeholder="Cari nama, pangkat, atau jabatan…" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;font-size:16px;margin-top:8px;border:1px solid #ccc;border-radius:10px">'
++'<div id="mjPickerInfo" style="font-size:12px;color:#666;margin-top:6px"></div></div>'
++'<div id="mjPickerList" style="overflow:auto;max-height:calc(72vh - 132px);-webkit-overflow-scrolling:touch"></div>';
+document.body.appendChild(panel);
+var aktif=null;
+function pangkatTeks(p,withId){
+ var id=String(p.nrp_nip||'').trim(),d=id.replace(/\D/g,'');
+ if(withId&&/^\d+$/.test(id)&&d.length===18)id='NIP. '+id;
+ else if(withId&&/^\d+$/.test(id)&&d.length===14)id='NRP. '+id;
+ return [p.pangkat_gol,withId?id:''].filter(Boolean).join(' ');
+}
+function setVal(el,v){if(!el||v==null||v==='')return;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+function byId(id){return document.getElementById(id)}
+function terkait(el){
+ var id=el.id||'';
+ if(/^p[12]/.test(id)){var pre=id.slice(0,2);return{nama:byId(pre+'Nama'),jabatan:byId(pre+'Jabatan'),pangkat:byId(pre+'Pangkat')}}
+ if(id==='nama'||id==='pangkat'||id==='jabatan')return{nama:byId('nama'),jabatan:byId('jabatan'),pangkat:byId('pangkat')};
+ if(/Ttd$/.test(id))return{nama:byId('namaTtd'),jabatan:byId('jabatanTtd'),pangkat:byId('pangkatTtd')};
+ if(id.indexOf('newPeg')===0)return{nama:byId('newPegNama'),jabatan:byId('newPegJabatan'),pangkat:byId('newPegPangkat')};
+ var peta=[['m-staf-','tr','m-staf-nama','m-staf-jabatan','m-staf-pangkat'],['m-sub-','.subbag-block','m-sub-pejabat','m-sub-jabatan','m-sub-pangkat'],['m-bag-','.tree-bagian','m-bag-nama-pejabat','m-bag-jabatan','m-bag-pangkat'],['m-e2-','.tree-eselon2','m-e2-nama','m-e2-jabatan','m-e2-pangkat'],['m-e1-','.tree-eselon1','m-e1-nama','m-e1-jabatan','m-e1-pangkat']];
+ for(var i=0;i<peta.length;i++){var m=peta[i];if(el.className&&el.className.indexOf(m[0])>-1){var sc=el.closest(m[1]);if(sc)return{nama:sc.querySelector('.'+m[2]),jabatan:sc.querySelector('.'+m[3]),pangkat:sc.querySelector('.'+m[4])}}}
+ var card=el.closest&&el.closest('.card-item');
+ if(card&&card.querySelector('input[placeholder="Nama & Gelar"]'))return{
+  nama:card.querySelector('input[placeholder="Nama & Gelar"]'),
+  pangkat:card.querySelector('textarea[placeholder="Pangkat/Gol & NRP/NIP"]'),
+  jabatan:card.querySelector('input[placeholder="Jabatan Organik"]')};
+ return null;
+}
+function terapkan(p){
+ var el=aktif;if(!el)return;
+ var t=terkait(el);
+ if(t){setVal(t.nama,p.nama);setVal(t.jabatan,p.jabatan);setVal(t.pangkat,pangkatTeks(p,true));}
+ else if(el.id==='kepada'||el.id==='dari'||el.id==='lampiranPejabat'){setVal(el,p.jabatan||p.nama)}
+ else{setVal(el,[pangkatTeks(p,false),p.nama].filter(Boolean).join(' '))}
+ tutup();
+}
+function render(){
+ var q=(panel.querySelector('#mjPickerCari').value||'').trim().toLowerCase();
+ var arr=data();
+ var rows=arr.filter(function(p){return !q||[p.nama,p.pangkat_gol,p.jabatan,p.bagian,p.sub_bagian].join(' ').toLowerCase().indexOf(q)>-1});
+ panel.querySelector('#mjPickerInfo').textContent=arr.length?rows.length+' dari '+arr.length+' personel — ketuk satu untuk mengisi nama, pangkat, dan jabatan.':'Master belum termuat, tunggu sebentar atau ketik manual.';
+ panel.querySelector('#mjPickerList').innerHTML=rows.length?rows.map(function(p,i){
+  return '<button type="button" data-mj="'+arr.indexOf(p)+'" style="display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eee;padding:13px 16px;min-height:56px;cursor:pointer;font-size:16px"><b>'+esc(p.nama)+'</b><br><small style="color:#555">'+esc([p.pangkat_gol,p.jabatan].filter(Boolean).join(' · '))+'</small></button>';
+ }).join(''):'<p style="padding:16px">Tidak ditemukan. Ketik manual tetap bisa.</p>';
+}
+function buka(el){aktif=el;strip();panel.style.display='block';panel.querySelector('#mjPickerCari').value='';render()}
+function tutup(){panel.style.display='none';aktif=null}
+panel.querySelector('#mjPickerTutup').onclick=tutup;
+panel.querySelector('#mjPickerCari').addEventListener('input',render);
+panel.querySelector('#mjPickerList').addEventListener('click',function(e){
+ var b=e.target.closest('[data-mj]');if(!b)return;var p=data()[Number(b.dataset.mj)];if(p)terapkan(p);
+});
+document.addEventListener('focusin',function(e){if(isTarget(e.target))buka(e.target)});
+document.addEventListener('click',function(e){
+ if(isTarget(e.target)){if(panel.style.display==='none'||aktif!==e.target)buka(e.target);return}
+ if(panel.style.display!=='none'&&!panel.contains(e.target))tutup();
+});
+document.addEventListener('input',function(e){
+ if(aktif&&e.target===aktif){panel.querySelector('#mjPickerCari').value=e.target.value;render()}
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')tutup()});
+document.addEventListener('master-jabatan-berubah',function(){strip();if(panel.style.display!=='none')render()});
+if(window.MutationObserver)new MutationObserver(function(){strip()}).observe(document.body,{childList:true,subtree:true});
+strip();
 })();
 </script>
 </body>
