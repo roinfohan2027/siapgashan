@@ -904,6 +904,28 @@ document.addEventListener('dblclick',function(e){
   const n=+h.getAttribute('data-paraf-handle'); parafGeser[n]={x:0,y:0}; simpanGeserParaf(); render();
 });
 
+// Nomor halaman lampiran dihitung per lampiran: tiap lampiran
+// (Lampiran 1, 2, 3, ...) mulai lagi dari halaman 1, dan halaman 1
+// tidak ditulis nomornya. Halaman 2 dan seterusnya ditulis di kaki
+// tengah halaman. lampiranKe dicatat sebagai data agar pengelompokan
+// halaman tiap lampiran jelas dan tidak tercampur lampiran lain.
+function lampiranPageNumberHtml(lampiranKe, halamanKe) {
+  if (!halamanKe || halamanKe <= 1) return '';
+  return `<div class="lampiran-page-number" data-lampiran="${lampiranKe}" data-halaman-lampiran="${halamanKe}">${halamanKe}</div>`;
+}
+
+// Jarak Pertimbangan mengikuti blok kop/judul yang digeser: geseran
+// kop/judul/nomor memakai transform (tidak mengubah layout), jadi
+// tanpa penyesuaian ini Pertimbangan tertinggal jauh di bawah bila
+// kop/judul dinaikkan. Selisih tepi bawah visual blok kop/judul
+// terhadap tepi bawah asalnya dipakai sebagai margin atas tabel
+// Pertimbangan, sehingga seluruh isi di bawahnya ikut rapat dan
+// cetakan tidak terganggu (tidak ada ruang kosong besar).
+function hitungGeserPertimbangan(tepiBawahKop, tepiBawahJudul, tepiBawahAsal) {
+  const delta = Math.max(tepiBawahKop, tepiBawahJudul) - tepiBawahAsal;
+  return Math.max(-120, Math.min(120, Math.round(delta)));
+}
+
 function render() {
   const _pp=document.getElementById('previewPanel'); const _st=_pp?_pp.scrollTop:0;
   const paperSize = document.getElementById('paperSize').value.toLowerCase();
@@ -947,6 +969,22 @@ function render() {
   geser(kopBox, 'kopGeserX', 'kopGeserY');
   geser(document.getElementById('prevJudul'), 'judulGeserX', 'judulGeserY');
   geser(document.getElementById('prevNomor'), 'nomorGeserX', 'nomorGeserY');
+  // Rapatkan Pertimbangan mengikuti blok kop/judul yang digeser.
+  const judulBox = document.querySelector('.judul-box');
+  const strukturPertimbangan = document.getElementById('strukturPertimbangan');
+  if (judulBox && strukturPertimbangan) {
+    const y = id => parseFloat(document.getElementById(id)?.value) || 0;
+    const tepi = el => el ? el.offsetTop + el.offsetHeight : 0;
+    const delta = hitungGeserPertimbangan(
+      tepi(kopBox) + y('kopGeserY'),
+      Math.max(
+        tepi(document.getElementById('prevJudul')) + y('judulGeserY'),
+        tepi(document.getElementById('prevNomor')) + y('nomorGeserY')
+      ),
+      tepi(judulBox)
+    );
+    strukturPertimbangan.style.marginTop = delta + 'px';
+  }
 
   document.getElementById('prevPertimbangan').innerText = document.getElementById('pertimbangan').value;
   const prevDasar = document.getElementById('prevDasar');
@@ -1075,11 +1113,10 @@ function render() {
           : '';
 
         return `
-          <div class="paper ${paperSize}">
-            <div class="page-number-top">${lampPageNum}</div>
+          <div class="paper ${paperSize} lampiran-paper" data-lampiran="1" data-halaman-lampiran="${lampPageNum}">
             ${buildLampiranTableHtml(chunk, lampModel)}
             <div class="ttd-wrapper">${isLast ? ttdBlockHtml : ''}</div>${penyambungHtml(idx+2)}
-            
+            ${lampiranPageNumberHtml(1, lampPageNum)}
           </div>
         `;
       }).join('');

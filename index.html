@@ -251,7 +251,7 @@
             <div id="prevNomor" class="nomor-text"></div>
           </div>
 
-          <table class="struktur-table">
+          <table class="struktur-table" id="strukturPertimbangan">
             <tr>
               <td class="col-label">Pertimbangan</td>
               <td class="col-colon">:</td>
@@ -287,8 +287,9 @@
           <div id="prevTtd1" class="ttd-wrapper"></div>
         </div>
 
-        <!-- LAMPIRAN 1 (TANPA NOMOR HALAMAN) -->
-        <div id="page2" class="paper f4 page-break">
+        <!-- LAMPIRAN: selalu mulai halaman baru sesudah surat.
+             Halaman 1 lampiran tidak ditulis nomornya. -->
+        <div id="page2" class="paper f4 page-break lampiran-paper" data-lampiran="1" data-halaman-lampiran="1">
           <div class="lampiran-header">
             <div class="lampiran-meta">
               <div class="lampiran-satu-baris">Lampiran Surat Perintah <span id="lampPejabat">Karo Infohan Setjen Kemhan</span></div>
@@ -303,6 +304,8 @@
           <div id="lampiranMainFlow"></div>
           <div id="prevTtd2" class="ttd-wrapper"></div>
           <div id="prevNextNote1"></div>
+          <!-- Kaki halaman lampiran 1: sengaja kosong (nomor 1 tidak ditulis) -->
+          <div class="lampiran-page-number" aria-hidden="true"></div>
         </div>
 
         <!-- LAMPIRAN LANJUTAN -->

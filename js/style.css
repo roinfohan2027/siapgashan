@@ -541,3 +541,29 @@ hr { border: none; border-top: 1px solid #f1d9d9; margin: 14px 0; }
 .paraf-block:hover{outline:1.5px dashed #d9a441;outline-offset:4px}
 .paraf-handle{cursor:move;touch-action:none;user-select:none;color:#b8860b}
 @media print{.paraf-block{outline:none!important;break-inside:avoid;page-break-inside:avoid}.paraf-handle{display:none!important}}
+
+/* Penomoran halaman lampiran (2026-12-18):
+   - Lampiran selalu mulai di halaman baru sesudah surat, dan tiap
+     halaman lanjutan lampiran mulai di halaman baru pula. Aturan ini
+     ditaruh paling akhir agar tidak tertimpa aturan cetak lama yang
+     membuat lampiran menyambung di bawah surat.
+   - Nomor halaman lampiran di kaki tengah halaman; halaman 1 tiap
+     lampiran tidak ditulis nomornya (elemen kakinya kosong).
+   - Margin @page dan huruf tabel 12pt tidak diubah. Tinggi kertas
+     lampiran saat cetak diset setinggi area cetak (kurang 1mm agar
+     tidak memicu halaman kosong) supaya nomor kaki menempel di kaki
+     halaman fisik, termasuk halaman terakhir yang isinya pendek. */
+.lampiran-paper{position:relative}
+.lampiran-page-number{
+  position:absolute;left:0;right:0;bottom:8mm;
+  text-align:center;font-size:12pt;line-height:1;color:#000;
+  pointer-events:none;
+}
+@media print{
+  .lampiran-paper{
+    break-before:page;page-break-before:always;
+  }
+  .lampiran-paper.f4{height:299mm !important;min-height:299mm !important}
+  .lampiran-paper.a4{height:266mm !important;min-height:266mm !important}
+  .lampiran-page-number{bottom:0}
+}
